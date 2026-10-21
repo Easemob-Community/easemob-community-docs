@@ -1,0 +1,66 @@
+# Easemob Community Docs
+
+环信 UIKit 的统一文档门户。仓库只维护 VitePress 站壳、共享主题、内容同步和公开边界检查；各 UIKit 的文档正文、示例、API 生成结果与更新日志仍由对应源码仓库维护。
+
+## 仓库关系
+
+```text
+easemob-community-docs       # VitePress 站壳与门户构建
+easemob-uikit-vue            # Vue 文档：apps/docs/docs.manifest.mjs
+easemob-uikit-uniapp         # uniApp 文档：docs/docs.manifest.mjs
+easemob-customer-service     # 解决方案文档：easemob-customer-docs/（清单由本仓库 solutions.manifest.mjs 持有）
+```
+
+- Vue 文档继续使用现有根路径，组件 demo 直接编译 Vue 源码。
+- uniApp 文档位于 `/uniapp/`，只同步 manifest 显式声明的公开内容。
+- 解决方案文档位于 `/solutions/`（首个方案：智能客服 `/solutions/customer-service/`），页面清单由本仓库根目录 `solutions.manifest.mjs` 显式声明，内容源是 `easemob-customer-service` 仓库的 `easemob-customer-docs/`。
+- uniApp 的 `.uvue` / UTS 不由 VitePress 编译。后续交互 demo 应由 uniApp 仓库独立构建 H5，再以静态产物或外链接入。
+- `PLAN.md`、`STATUS.md`、SPIKE、REVIEW、RELEASE、EVAL 等内部材料禁止进入 uniApp 公开内容。
+
+## 环境要求
+
+- Node.js 18+
+- pnpm 9.12.3+
+- 首次构建前，先在 Vue 源码仓库完成 `pnpm install`（API 生成器与 demo 源码依赖使用该仓库的 `node_modules`）。
+- 默认三个仓库克隆在同一父目录。也可通过环境变量指定位置：
+
+```bash
+export VUE_UIKIT_ROOT=/path/to/easemob-uikit-vue
+export UNIAPP_UIKIT_ROOT=/path/to/easemob-uikit-uniapp
+export CUSTOMER_SERVICE_ROOT=/path/to/easemob-customer-service
+```
+
+## 安装与开发
+
+```bash
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` 先生成 Vue API / changelog，再同步到 `.content/` 并启动 VitePress。修改源仓库文档后重新运行 `pnpm dev`；不要在同步或构建期间保留 preview 进程，因为同步会重建 `.content/`。
+
+```bash
+pnpm test       # 内容同步、路径安全与公开边界测试
+pnpm build      # 同步、公开边界检查、完整站点构建、产物边界复查
+pnpm preview    # 预览 .content/.vitepress/dist
+```
+
+构建产物：`.content/.vitepress/dist`。当前站点保持 `cleanUrls: false`，部署时需保留 `.html` 对象访问方式。
+
+## 内容 manifest
+
+每个源码仓库通过 manifest 声明（解决方案例外：`solutions.manifest.mjs` 由本仓库持有，内容源仍指向 `CUSTOMER_SERVICE_ROOT`）：
+
+- `entries`：源文件 / 目录到 `.content/` 的映射；
+- `versionFiles`：产品版本来源；
+- `locale`：该产品独立的 nav、sidebar 和 editLink；
+- `markdownReplacements`（可选）：聚合路径变化后的 Markdown 链接重写；
+- `prependMarkdown`（可选）：同步时为每个 Markdown 页面注入的前缀（如逐页关闭 editLink 的 frontmatter）。
+
+新增公开页面时，同时登记 `entries` 和 sidebar。uniApp 不允许直接同步整个 `docs/` 目录。
+
+VitePress 会序列化 `editLink.pattern` 函数，因此函数必须自包含，不能引用 manifest 外部变量。
+
+## 发布
+
+目前采用手动构建、手动上传产物的方式。先在预览环境验证首页、Vue 与 uniApp 快速开始、组件 demo、搜索、编辑链接、版本徽章和移动端导航，再切换正式入口，并保留上一版产物用于回滚。源仓库文档变更后，在门户仓库重新执行 `pnpm build` 即可；后续再按需要增加跨仓库自动触发。

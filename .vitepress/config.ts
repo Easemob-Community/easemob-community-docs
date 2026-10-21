@@ -1,0 +1,149 @@
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { defineConfig } from 'vitepress'
+import { withMermaid } from 'vitepress-plugin-mermaid'
+import type { HeadConfig } from 'vitepress'
+
+const BAIDU_TONGJI_ID = 'fe4106b5ec311f704294a641def7bbb3'
+const vueRoot = resolve(process.cwd(), process.env.VUE_UIKIT_ROOT || '../easemob-uikit-vue')
+const uniappRoot = resolve(process.cwd(), process.env.UNIAPP_UIKIT_ROOT || '../easemob-uikit-uniapp')
+const { default: vueDocs } = await import(
+  pathToFileURL(resolve(vueRoot, 'apps/docs/docs.manifest.mjs')).href
+)
+const { default: uniappDocs } = await import(
+  pathToFileURL(resolve(uniappRoot, 'docs/docs.manifest.mjs')).href
+)
+const { default: solutionsDocs } = await import(
+  pathToFileURL(resolve(process.cwd(), 'solutions.manifest.mjs')).href
+)
+const version = '__EASEMOB_UIKIT_VERSION__'
+
+// 根 editLink：vue 页面沿用 vue 仓库 pattern；solutions 页面按 manifest entries
+// 映射回 easemob-customer-service 的源文件，保证「在 GitHub 上编辑此页」真实可跳转。
+// VitePress 会序列化 pattern 函数（必须自包含、不能闭包引用外部变量），
+// 因此用 new Function 生成，把 solutions 的 页面→源文件 映射以字面量内联进函数体，
+// 单一数据源仍是 solutions.manifest.mjs 的 entries。
+const solutionsEditMap = Object.fromEntries(
+  solutionsDocs.entries.map((entry: { from: string, to: string }) => [entry.to, entry.from]),
+)
+const vueEditPattern: string = vueDocs.locale.themeConfig.editLink.pattern
+const rootEditLinkPattern = new Function(
+  'page',
+  `const map = ${JSON.stringify(solutionsEditMap)}
+const source = map[page.relativePath]
+if (source) return ${JSON.stringify(solutionsDocs.editUrlBase)} + source
+return ${JSON.stringify(vueEditPattern)}.replace(':path', page.relativePath)`,
+) as (page: { relativePath: string }) => string
+
+// 解决方案属于聚合站层而非某个 UIKit 产品，nav/sidebar 在站壳合并，不动 vue 仓库的 locale
+const rootLocale = {
+  ...vueDocs.locale,
+  themeConfig: {
+    ...vueDocs.locale.themeConfig,
+    nav: [...vueDocs.locale.themeConfig.nav, solutionsDocs.navItem],
+    sidebar: {
+      ...vueDocs.locale.themeConfig.sidebar,
+      '/solutions/': solutionsDocs.sidebar,
+    },
+    // locale 级 editLink 优先级高于顶层 themeConfig.editLink，必须在这里覆盖
+    editLink: {
+      text: vueDocs.locale.themeConfig.editLink.text,
+      pattern: rootEditLinkPattern,
+    },
+  },
+}
+
+const config = withMermaid(defineConfig({
+  lang: 'zh-CN',
+  title: 'Easemob UIKit',
+  description: '环信 UIKit 官方文档',
+  cleanUrls: false,
+  ignoreDeadLinks: [/packages\/uikit/],
+  srcExclude: ['chatroom/**'],
+  head: [
+    ['link', { rel: 'icon', href: '/favicon.png', type: 'image/png' }],
+    ...(process.env.NODE_ENV === 'production'
+      ? ([
+          ['script', { async: '', src: `https://hm.baidu.com/hm.js?${BAIDU_TONGJI_ID}` }],
+        ] as HeadConfig[])
+      : []),
+  ],
+  locales: {
+    root: rootLocale,
+    uniapp: uniappDocs.locale,
+  },
+  themeConfig: {
+    logo: { light: '/logo-light.png', dark: '/logo-dark.png' },
+    siteTitle: 'Easemob UIKit',
+    outline: {
+      level: [2, 3],
+      label: '本页目录',
+    },
+    docFooter: {
+      prev: '上一篇',
+      next: '下一篇',
+    },
+    lastUpdated: {
+      text: '最近更新',
+      formatOptions: {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      },
+    },
+    darkModeSwitchLabel: '外观',
+    sidebarMenuLabel: '菜单',
+    returnToTopLabel: '回到顶部',
+    langMenuLabel: '产品文档',
+    search: {
+      provider: 'local',
+      options: {
+        translations: {
+          button: {
+            buttonText: '搜索文档',
+            buttonAriaLabel: '搜索文档',
+          },
+          modal: {
+            noResultsText: '未找到相关结果',
+            resetButtonTitle: '清除查询',
+            footer: {
+              selectText: '选择',
+              navigateText: '切换',
+              closeText: '关闭',
+            },
+          },
+        },
+      },
+    },
+    footer: {
+      message: '基于 VitePress 构建 · 环信 Easemob UIKit',
+      copyright: `Copyright © 2024-${new Date().getFullYear()} Easemob · UIKit v${version}`,
+    },
+    editLink: {
+      text: vueDocs.locale.themeConfig.editLink.text,
+      pattern: rootEditLinkPattern,
+    },
+  },
+}))
+
+// vitepress-plugin-mermaid 注入的 optimizeDeps.include 是裸包名（dayjs 等 mermaid 的传递依赖），
+// pnpm 严格 node_modules 结构下从站壳根解析不到（dev 启动警告 Failed to resolve dependency），
+// 导致 dayjs 未被预打包、浏览器直载 CJS 报 "does not provide an export named 'default'" 白屏。
+// 改写为嵌套 include（mermaid > dayjs），从 mermaid 的安装位置解析；
+// debug 不是 mermaid 11 的依赖（插件列表为 mermaid 10 时代遗留），直接剔除。
+// 同时必须把 mermaid 自身加入 include：它只被插件包内部引用，dev 扫描器发现不到，
+// 不预打包则其 dist 内对 fastdom/katex 等 CJS 依赖的裸导入在浏览器端逐个炸同样的问题。
+const mermaidTransitiveDeps = new Set([
+  '@braintree/sanitize-url',
+  'dayjs',
+  'cytoscape-cose-bilkent',
+  'cytoscape',
+])
+const optimizeInclude = config.vite?.optimizeDeps?.include
+if (Array.isArray(optimizeInclude))
+  config.vite!.optimizeDeps!.include = [
+    'mermaid',
+    ...optimizeInclude.flatMap(dep =>
+      mermaidTransitiveDeps.has(dep) ? [`mermaid > ${dep}`] : dep === 'debug' ? [] : [dep]),
+  ]
+
+export default config

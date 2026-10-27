@@ -1,5 +1,14 @@
 # 基于环信群组的商家多角色会话技术方案
 
+<a href="/solutions/merchant-multi-role/role-conversation-overview.png" target="_blank" rel="noreferrer" aria-label="查看商家多角色会话方案总览高清大图">
+  <picture>
+    <source media="(max-width: 768px)" srcset="/solutions/merchant-multi-role/role-conversation-overview-mobile.png">
+    <img src="/solutions/merchant-multi-role/role-conversation-overview.png" alt="商家多角色会话方案总览：买家按角色独立沟通，商家接待账号统一接收消息">
+  </picture>
+</a>
+
+*点击图片查看高清大图。图中账号、未读数与时间仅为关系示意，不代表真实业务数据。*
+
 ## 1. 方案结论
 
 环信可以通过“**一个买家与一个商家角色对应一个独立私有群组**”承载商家多角色会话，无需为每个角色建立一套消息系统。

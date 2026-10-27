@@ -44,9 +44,8 @@
   );
   --vp-home-hero-image-filter: blur(56px);
 
-  /* 文档内容宽度 */
+  /* 文档站宽度：正文阅读列在具体布局规则中限制 */
   --vp-layout-max-width: 1440px;
-  --vp-content-width: 960px;
 
   /* 圆角体系 */
   --vp-border-radius: 8px;
@@ -76,46 +75,64 @@
 
 /* ========== 布局 ========== */
 .VPDoc {
-  padding-bottom: 64px;
+  padding-bottom: 4rem;
 }
 
-/* ========== 首页 hero ========== */
+.VPDoc .content,
+.VPDoc .content-container {
+  min-width: 0;
+}
+
+.VPDoc.has-aside .content-container {
+  max-width: 46rem;
+}
+
+@media (min-width: 960px) {
+  .VPDoc:not(.has-sidebar) .content {
+    max-width: 46rem;
+  }
+}
+
+/* ========== 首页 ========== */
 .VPHero .name,
 .VPHero .text {
-  max-width: 640px;
+  max-width: 40rem;
+  font-family: var(--vp-font-family-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .VPHero .tagline {
-  max-width: 520px;
+  max-width: 34rem;
   line-height: 1.7;
 }
 
 .VPHero .image-bg {
-  opacity: 0.35;
+  opacity: 0.28;
 }
 
-/* 特性卡片：Element UI 风格卡片 */
 .VPFeature {
   border: 1px solid var(--vp-c-divider);
-  border-radius: 12px;
-  background: var(--vp-c-bg-soft);
-  transition:
-    border-color 0.25s,
-    box-shadow 0.25s,
-    transform 0.25s;
+  border-radius: 0.75rem;
+  background: var(--vp-c-bg);
+  transition: border-color 160ms ease;
 }
 
 .VPFeature:hover {
-  border-color: var(--vp-c-brand-1);
-  box-shadow: 0 8px 24px hsl(203, 100%, 50%, 0.12);
-  transform: translateY(-2px);
+  border-color: var(--vp-c-brand-2);
 }
 
 .VPFeature .title {
-  letter-spacing: 0.3px;
+  letter-spacing: 0.01em;
 }
 
-/* ========== 导航栏 ========== */
+/* ========== 导航与侧栏 ========== */
+.VPNavBarTitle .title {
+  font-family: var(--vp-font-family-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
 .VPNavBarMenuLink {
   font-weight: 500;
 }
@@ -124,81 +141,84 @@
   color: var(--vp-c-brand-1);
 }
 
-/* ========== 侧边栏 ========== */
-/* 分组标题（基础组件 / 反馈组件 / 业务模块…）：标题感 —— 更大更重更深；
-   此前被覆盖为 13px/600/text-2/uppercase，反而比条目（14px）小且弱 */
 .VPSidebarItem.level-0 > .item > .text {
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  text-transform: none;
   color: var(--vp-c-text-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 
-/* 条目（Button 按钮…）：次级层级，字号略小于分组标题，常规字重 */
 .VPSidebarItem.level-1 .text,
 .VPSidebarItem.level-2 .text {
-  font-size: 13.5px;
-  font-weight: 500;
   color: var(--vp-c-text-2);
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 
 .VPSidebarItem .link {
-  border-radius: 6px;
-  transition:
-    color 0.2s,
-    background-color 0.2s;
+  padding-inline: 0.5rem;
+  border-radius: 0.375rem;
+  transition: color 160ms ease, background-color 160ms ease;
 }
 
-/* 激活条目：品牌色 + 浅色底，并加重字重突出当前位置 */
+.VPSidebarItem.is-active > .item > .link,
 .VPSidebarItem .link.active {
   color: var(--vp-c-brand-1);
   background-color: var(--vp-c-brand-soft);
 }
 
+.VPSidebarItem.is-active > .item > .link .text,
 .VPSidebarItem .link.active .text {
-  font-weight: 600;
   color: var(--vp-c-brand-1);
-}
-
-/* ========== 标题 display 字体应用（得意黑，设计感来源） ========== */
-/* 首页 hero 名称 / 简介 */
-.VPHero .name,
-.VPHero .text {
-  font-family: var(--vp-font-family-display);
   font-weight: 600;
-  letter-spacing: 0.5px;
 }
 
-/* 文档标题 */
+.VPSidebarItem .link:focus-visible,
+.VPNavBarMenuLink:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 0.1875rem;
+}
+
+.VPDocAsideOutline .content {
+  color: var(--vp-c-text-2);
+  font-size: 0.8125rem;
+}
+
+.VPDocAsideOutline .outline-title {
+  color: var(--vp-c-text-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.VPDocAsideOutline .outline-link.active {
+  color: var(--vp-c-brand-1);
+  font-weight: 500;
+}
+
+/* ========== 文档排版 ========== */
+.vp-doc {
+  line-height: 1.75;
+}
+
 .vp-doc h1,
 .vp-doc h2,
 .vp-doc h3 {
-  font-family: var(--vp-font-family-display);
+  font-family: var(--vp-font-family-base);
   font-weight: 600;
-  letter-spacing: 0.3px;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
-/* 导航站点标题 */
-.VPNavBarTitle .title {
-  font-family: var(--vp-font-family-display);
-  font-weight: 600;
-  letter-spacing: 0.3px;
-}
-
-/* 侧边栏分组标题 */
-.VPSidebarItem.level-0 > .item > .text {
-  font-family: var(--vp-font-family-display);
-}
-
-/* ========== 文档内容 ========== */
-.vp-doc h1 {
-  letter-spacing: -0.3px;
+.vp-doc p,
+.vp-doc li {
+  text-wrap: pretty;
 }
 
 .vp-doc h2 {
-  margin-top: 48px;
-  padding-top: 16px;
+  margin-top: 3rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--vp-c-divider);
 }
 
@@ -211,67 +231,60 @@
 }
 
 .vp-doc th {
-  font-size: 13px;
-  font-weight: 600;
   background-color: var(--vp-c-bg-soft);
-  white-space: nowrap; /* 表头不换行 */
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-/* 单元格：长说明自动换行，避免撑破页面 */
 .vp-doc th,
 .vp-doc td {
-  word-break: break-word;
+  overflow-wrap: break-word;
   vertical-align: top;
 }
 
-/* 类型/代码列：长类型（如内联对象、Promise<...>）允许断行，替代横向撑破 */
 .vp-doc td code,
 .vp-doc th code {
+  overflow-wrap: anywhere;
   white-space: normal;
-  word-break: break-all;
 }
 
-/* 首列（属性/事件名）：保持单行对齐 */
 .vp-doc td:first-child {
   white-space: nowrap;
 }
 
-/* 嵌套配置名引用：默认加粗非链接样式，hover 才显现链接感（点击锚定到对应小节） */
 .vp-doc a.config-ref {
   color: inherit;
-  text-decoration: none;
   font-weight: 600;
-  transition: color 0.2s;
+  text-decoration: none;
+  transition: color 160ms ease;
 }
 
 .vp-doc a.config-ref:hover {
   color: var(--vp-c-brand-1);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 0.125rem;
 }
 
 .vp-doc code {
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 /* ========== 代码块 ========== */
 .vp-doc div[class*='language-'] {
-  border-radius: 10px;
+  border-radius: 0.625rem;
 }
 
-/* 代码块：语言标签走 VitePress 默认 .lang 元素（右上角，只显示语言名 bash/ts），
-   不要用 ::before attr(class) —— class 含主题类名（language-bash vp-adaptive-theme）会整串显示 */
-
-/* 复制按钮：hover 显现 + 品牌化 */
 .vp-doc .copy {
-  top: 6px;
-  right: 6px;
-  border-radius: 6px;
+  top: 0.375rem;
+  right: 0.375rem;
+  border-radius: 0.375rem;
   opacity: 0;
-  transition: opacity 0.2s;
+  transition: opacity 160ms ease;
 }
 
-.vp-doc div[class*='language-']:hover .copy {
+.vp-doc div[class*='language-']:hover .copy,
+.vp-doc div[class*='language-']:focus-within .copy {
   opacity: 1;
 }
 
@@ -281,15 +294,19 @@
   background-color: var(--vp-c-brand-soft);
 }
 
-/* 语言标签微调：与复制按钮同侧但略左，hover 时保持可读 */
+.vp-doc .copy:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 0.125rem;
+}
+
 .vp-doc [class*='language-'] > span.lang {
-  right: 34px;
-  font-size: 12px;
+  right: 2.125rem;
+  font-size: 0.75rem;
   opacity: 0.9;
 }
 
 .vp-doc [class*='language-']:hover > span.lang,
-.vp-doc [class*='language-'] > button.copy:focus + span.lang {
+.vp-doc [class*='language-']:focus-within > span.lang {
   opacity: 0;
 }
 
@@ -383,105 +400,84 @@
   mask: var(--_icon) center / contain no-repeat;
 }
 
-/* ========== Demo 容器（vite-plugin-vitepress-demo → Element UI 风格） ========== */
-/* 外层卡片 */
+/* ========== Demo 容器 ========== */
 .code-box {
-  margin: 16px 0 24px;
+  margin: 1rem 0 1.5rem;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 12px;
+  border-radius: 0.75rem;
   background-color: var(--vp-c-bg);
   overflow: hidden;
-  transition:
-    border-color 0.25s,
-    box-shadow 0.25s;
+  transition: border-color 160ms ease;
 }
 
 .code-box:hover {
-  border-color: hsl(203, 100%, 60%, 0.45);
-  box-shadow: 0 6px 20px hsl(203, 100%, 50%, 0.08);
+  border-color: var(--vp-c-brand-2);
 }
 
-/* 演示区域：点阵背景，居中留白 */
 .code-box-demo {
-  padding: 32px 24px;
+  padding: 2rem 1.5rem;
   background-color: var(--vp-c-bg);
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    var(--vp-c-divider) 1px,
-    transparent 0
-  );
-  background-size: 18px 18px;
-  background-position: 0 0;
 }
 
 .code-box-demo > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 0.75rem;
   align-items: center;
   justify-content: center;
 }
 
-/* 描述 / 标题 */
 .code-box-title {
   display: block;
   margin: 0;
-  padding: 18px 20px 0;
-  font-size: 14px;
-  line-height: 1.6;
+  padding: 1.125rem 1.25rem 0;
   color: var(--vp-c-text-2);
+  font-size: 0.875rem;
+  line-height: 1.6;
 }
 
-.code-box-title::before {
-  content: '';
-  display: inline-block;
-  width: 4px;
-  height: 14px;
-  margin-right: 8px;
-  border-radius: 2px;
-  vertical-align: -2px;
-  background-color: var(--vp-c-brand-1);
-}
-
-/* 操作按钮（展开源码）：hover 显现 */
 .code-box-actions {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 0.5rem;
+  right: 0.5rem;
   z-index: 10;
   display: flex;
-  gap: 6px;
+  gap: 0.375rem;
   align-items: center;
-  padding: 4px;
+  padding: 0.25rem;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
+  border-radius: 0.5rem;
   background-color: var(--vp-c-bg);
   opacity: 0;
-  transition: opacity 0.25s;
+  transition: opacity 160ms ease;
 }
 
 .code-box:hover .code-box-actions,
+.code-box:focus-within .code-box-actions,
 .code-box[data-expanded] .code-box-actions {
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .code-box-actions button {
+  padding: 0.25rem 0.5rem;
   border: none;
+  border-radius: 0.375rem;
   background: none;
   color: var(--vp-c-text-2);
   cursor: pointer;
-  font-size: 13px;
-  line-height: 1;
-  padding: 4px 8px;
-  border-radius: 6px;
-  transition:
-    color 0.2s,
-    background-color 0.2s;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  transition: color 160ms ease, background-color 160ms ease;
 }
 
 .code-box-actions button:hover {
   color: var(--vp-c-brand-1);
   background-color: var(--vp-c-brand-soft);
+}
+
+.code-box-actions button:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 0.125rem;
 }
 
 /* 展开后的源码区 */
@@ -505,65 +501,89 @@
 /* ========== 徽章 ========== */
 .doc-badge {
   display: inline-block;
-  margin-left: 10px;
-  padding: 2px 10px;
+  margin-inline-start: 0.625rem;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid hsl(203, 100%, 60%, 0.35);
   border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 22px;
-  vertical-align: 3px;
   color: var(--vp-c-brand-1);
   background-color: var(--vp-c-brand-soft);
-  border: 1px solid hsl(203, 100%, 60%, 0.35);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.375rem;
+  vertical-align: 0.1875rem;
 }
 
-/* ========== 页脚 ========== */
+/* ========== 页脚与占位提示 ========== */
 .VPFooter {
   border-top: 1px solid var(--vp-c-divider);
 }
 
-/* ========== 文档站占位提示 ========== */
 .doc-placeholder {
-  padding: 12px 16px;
+  padding: 0.75rem 1rem;
   border: 1px dashed var(--vp-c-divider);
-  border-radius: 8px;
+  border-radius: 0.5rem;
   background-color: var(--vp-c-bg-soft);
   color: var(--vp-c-text-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.8;
 }
 
 /* ========== 多 UIKit 产品下拉 ========== */
-/* 默认 locale 下拉只显示语言图标；桌面和移动菜单统一使用带当前产品名的原生下拉。 */
 .VPNavBar .VPNavBarTranslations,
 .VPNavScreen .VPNavScreenTranslations {
   display: none !important;
 }
 
-/* ========== 中和 uikit 全局样式污染 ========== */
-/* docs 通过 app.use(UIKit) 全局注册，uikit 的 theme/index.css 含全局非 scoped 样式
-   （滚动条美化 / 全局焦点环），会作用于整个文档站。本块在 style.css 后加载（import 顺序在 UIKit 之后），
-   同特异性下后者胜出，把文档站自身（非 demo 区）的滚动条恢复为浏览器/VitePress 默认。 */
-::-webkit-scrollbar {
+@media (hover: none) {
+  .vp-doc .copy,
+  .code-box-actions {
+    opacity: 1;
+  }
+
+  .code-box-actions button {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .code-box-demo {
+    padding: 1.5rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .VPFeature,
+  .VPSidebarItem .link,
+  .vp-doc a.config-ref,
+  .vp-doc .copy,
+  .code-box,
+  .code-box-actions,
+  .code-box-actions button {
+    transition: none;
+  }
+}
+
+/* ========== 中和 UIKit 根滚动条样式 ========== */
+html::-webkit-scrollbar {
   width: auto;
   height: auto;
 }
 
-::-webkit-scrollbar-track {
+html::-webkit-scrollbar-track {
   background: initial;
 }
 
-::-webkit-scrollbar-thumb {
+html::-webkit-scrollbar-thumb {
   background: initial;
   border-radius: initial;
 }
 
-::-webkit-scrollbar-thumb:hover {
+html::-webkit-scrollbar-thumb:hover {
   background: initial;
 }
 
-/* Firefox：恢复默认滚动条宽度与配色 */
-* {
+html {
   scrollbar-width: auto;
   scrollbar-color: auto;
 }

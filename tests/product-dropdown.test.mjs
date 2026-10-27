@@ -25,17 +25,19 @@ async function renderSwitcher(currentKey) {
   })
   assert.deepEqual(errors, [])
 
+  const options = [
+    { key: 'im', label: '单群聊 UIKit', link: '/' },
+    { key: 'uniapp', label: 'uniApp UIKit', link: '/uniapp/' },
+    { key: 'solutions', label: '解决方案', link: '/solutions/' },
+  ]
   const render = new Function('Vue', code)(Vue)
   const app = Vue.createSSRApp({
     setup: () => ({
       currentKey,
-      currentOption: { key: currentKey, label: 'uniApp UIKit', link: '/uniapp/' },
+      currentOption: options.find(option => option.key === currentKey),
       dropdownId: 'test-product-options',
       open: true,
-      options: [
-        { key: 'im', label: '单群聊 UIKit', link: '/' },
-        { key: 'uniapp', label: 'uniApp UIKit', link: '/uniapp/' },
-      ],
+      options,
       toggle() {},
       switchTo() {},
     }),
@@ -52,6 +54,13 @@ test('product switcher renders an accessible disclosure with styled navigation o
   assert.match(html, /<ul[^>]*id="test-product-options"/)
   assert.match(html, /href="\/uniapp\/"[^>]*aria-current="page"/)
   assert.doesNotMatch(html, /<select|role="menu"/)
+})
+
+test('product switcher exposes solutions as a first-class documentation tree', async () => {
+  const html = await renderSwitcher('solutions')
+
+  assert.match(html, /aria-label="切换 UIKit 文档，当前 解决方案"/)
+  assert.match(html, /href="\/solutions\/"[^>]*aria-current="page"/)
 })
 
 test('compiled styles keep the custom product dropdown usable in the mobile menu', () => {

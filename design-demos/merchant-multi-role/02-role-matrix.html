@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>方向 B · 角色会话映射</title>
+  <style>
+    @font-face{font-family:Smiley;src:url('assets/smiley-sans.woff2') format('woff2');font-weight:600;font-style:oblique;font-display:swap}
+    :root{--ink:#172731;--muted:#65747b;--paper:#f5f5f1;--white:#fff;--line:#d9dedc;--blue:#008fd5;--teal:#168b82;--amber:#b87916}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;line-height:1.55}
+    .page{max-width:1440px;margin:auto;padding:38px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px}.brand{display:flex;align-items:center;gap:10px;font-weight:700}.brand img{width:32px;height:32px}.direction{font-size:14px;color:var(--muted)}
+    .hero{max-width:900px;padding:38px 0 30px}h1{font:600 clamp(38px,4.6vw,66px)/1.1 Smiley,sans-serif;letter-spacing:-.025em;margin:0 0 18px}h1 span{color:var(--blue)}.hero p{font-size:18px;color:var(--muted);max-width:790px;margin:0}
+    .mapping{display:grid;grid-template-columns:1fr 132px 1fr;gap:0;align-items:center}.panel{background:var(--white);border:1px solid var(--line);min-height:470px}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line)}.panel-head h2{font-size:19px;margin:0}.panel-head span{font-size:12px;color:var(--muted)}
+    .chats,.inbox{padding:18px;display:grid;gap:12px}.chat{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;padding:15px;border:1px solid var(--line);border-radius:10px}.role-dot{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;background:var(--blue)}.chat.teal .role-dot{background:var(--teal)}.chat.amber .role-dot{background:var(--amber)}.chat strong,.inbox-row strong{display:block;font-size:15px}.chat small,.inbox-row small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.unread{min-width:22px;height:22px;border-radius:11px;background:var(--blue);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 6px}.chat.teal .unread{background:var(--teal)}.chat.amber .unread{background:var(--amber)}
+    .buyer-note{margin:0 18px 18px;background:#f2f6f7;padding:13px 15px;font-size:13px;color:var(--muted);border-radius:8px}.buyer-note b{color:var(--ink)}
+    .bridges{display:grid;gap:57px;padding:0 12px}.bridge{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px;color:var(--blue)}.bridge:nth-child(2){color:var(--teal)}.bridge:nth-child(3){color:var(--amber)}.bridge:before,.bridge:after{content:"";height:2px;background:currentColor}.bridge span{width:46px;height:46px;border:2px solid currentColor;background:var(--paper);display:grid;place-items:center;border-radius:50%}.bridge svg{width:20px}.bridge-label{position:absolute;font-size:11px;color:var(--muted)}
+    .inbox-row{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;padding:15px 4px;border-bottom:1px solid var(--line)}.inbox-row:before{content:"";width:8px;height:36px;background:var(--blue);border-radius:4px}.inbox-row.teal:before{background:var(--teal)}.inbox-row.amber:before{background:var(--amber)}.inbox-row time{font-size:11px;color:var(--muted)}.account{margin:0 18px 18px;background:var(--ink);color:#fff;padding:16px 18px;border-radius:8px;display:flex;align-items:center;gap:13px}.account svg{width:26px;color:#82d5fa}.account strong{display:block;font-size:14px}.account small{display:block;color:#b8c8d0;font-size:12px;margin-top:2px}
+    .explanation{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}.card{background:#fff;border:1px solid var(--line);padding:20px 22px}.card h3{font-size:15px;margin:0 0 8px}.card p{font-size:13px;color:var(--muted);margin:0}.card.business{border-top:3px solid var(--blue)}.card.truth{border-top:3px solid var(--amber)}
+    .flow{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:22px;color:var(--muted);font-size:13px}.flow b{color:var(--ink)}.flow svg{width:22px;color:var(--blue)}
+    @media(max-width:900px){.page{padding:24px 18px}.mapping{grid-template-columns:1fr}.panel{min-height:0}.bridges{gap:0;padding:18px 30px}.bridge{grid-template-columns:1fr auto 1fr;transform:rotate(90deg);height:70px}.bridge span{transform:rotate(-90deg)}.explanation{grid-template-columns:1fr}.flow{flex-wrap:wrap}.hero{padding-top:28px}.hero p{font-size:16px}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top"><div class="brand"><img src="assets/logo-light.png" alt="环信">环信 · 商家多角色会话</div><div class="direction">方向 B · 角色会话映射</div></header>
+    <section class="hero"><h1>多个角色会话，<br><span>一个商家接待视图</span></h1><p>买家按销售、客服、售后分别沟通；商家不必为每个角色维护独立登录，而是由接待账号统一处理负责的消息。</p></section>
+    <section class="mapping" aria-label="买家独立会话与商家统一收件箱的映射">
+      <article class="panel">
+        <div class="panel-head"><h2>买家看到的会话</h2><span>按业务角色隔离</span></div>
+        <div class="chats">
+          <div class="chat"><span class="role-dot">销</span><div><strong>销售顾问</strong><small>想了解套餐与报价</small></div><span class="unread">2</span></div>
+          <div class="chat teal"><span class="role-dot">客</span><div><strong>在线客服</strong><small>订单使用问题</small></div><span class="unread">1</span></div>
+          <div class="chat amber"><span class="role-dot">后</span><div><strong>售后服务</strong><small>退换与维修进度</small></div><span class="unread">3</span></div>
+        </div>
+        <p class="buyer-note"><b>每个角色一段持续会话</b><br>消息记录彼此隔离，可复用已有群组恢复会话。</p>
+      </article>
+      <div class="bridges" aria-label="三个角色分别映射到三个私有群">
+        <div class="bridge"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span></div>
+        <div class="bridge"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span></div>
+        <div class="bridge"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span></div>
+      </div>
+      <article class="panel">
+        <div class="panel-head"><h2>商家统一收件箱</h2><span>按角色筛选与授权</span></div>
+        <div class="inbox">
+          <div class="inbox-row"><div><strong>销售 · 买家 A</strong><small>接待账号 reception_01</small></div><time>刚刚</time></div>
+          <div class="inbox-row teal"><div><strong>客服 · 买家 A</strong><small>接待账号 reception_01</small></div><time>2 分钟</time></div>
+          <div class="inbox-row amber"><div><strong>售后 · 买家 B</strong><small>接待账号 reception_02</small></div><time>5 分钟</time></div>
+        </div>
+        <div class="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3-7 8-7s8 3 8 7"/></svg><div><strong>一次登录，接收负责的角色消息</strong><small>多人团队按团队或坐席拆分接待账号</small></div></div>
+      </article>
+    </section>
+    <section class="explanation">
+      <article class="card business"><h3>业务服务器维护“角色”</h3><p>名称、头像、状态、权限、会话映射与审计都在业务侧；环信群扩展只保存精简、非敏感的路由标记。</p></article>
+      <article class="card truth"><h3>展示身份 ≠ 消息发送者</h3><p>买家看到角色名称和头像，但环信消息中的发送者仍是实际接待账号，不是逻辑角色账号。</p></article>
+    </section>
+    <div class="flow"><b>独立私有群</b><span>承载持续会话</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M15 6l6 6-6 6"/></svg><b>接待账号</b><span>统一接收</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M15 6l6 6-6 6"/></svg><b>业务侧</b><span>完成角色与权限管理</span></div>
+  </main>
+</body>
+</html>

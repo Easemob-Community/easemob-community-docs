@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>方向 C · 双通道运行图</title>
+  <style>
+    @font-face{font-family:Smiley;src:url('assets/smiley-sans.woff2') format('woff2');font-weight:600;font-style:oblique;font-display:swap}
+    :root{--bg:#101820;--panel:#17232d;--panel2:#1c2b36;--ink:#eef5f8;--muted:#9db0bc;--line:#334651;--blue:#38b6f2;--amber:#e7ae50}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;line-height:1.55}
+    .page{max-width:1440px;margin:auto;padding:38px 48px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px;gap:20px}.brand{display:flex;align-items:center;gap:10px;font-weight:700}.brand img{width:32px;height:32px}.direction{font-size:14px;color:var(--muted)}
+    .hero{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end;padding:34px 0 28px}h1{font:600 clamp(38px,4.4vw,64px)/1.1 Smiley,sans-serif;letter-spacing:-.02em;margin:0 0 14px}h1 span{color:var(--blue)}.hero p{margin:0;color:var(--muted);font-size:17px;max-width:720px}.legend{justify-self:end;display:grid;gap:10px;font-size:13px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:10px}.legend i{display:block;width:28px;height:3px;background:var(--blue)}.legend span:last-child i{background:var(--amber)}
+    .channels{display:grid;gap:18px}.lane{border:1px solid var(--line);background:var(--panel);padding:22px 24px}.lane-head{display:grid;grid-template-columns:150px 1fr;align-items:center;margin-bottom:20px}.lane-title{display:flex;align-items:center;gap:10px;font-weight:700}.lane-title:before{content:"";width:4px;height:24px;background:var(--blue)}.lane.control .lane-title:before{background:var(--amber)}.lane-head p{margin:0;color:var(--muted);font-size:13px}
+    .message-track{display:grid;grid-template-columns:1fr 90px 1.25fr 90px 1fr;align-items:center}.node{background:var(--panel2);border:1px solid var(--line);padding:20px;min-height:138px;display:flex;flex-direction:column;justify-content:center}.node.primary{border-color:#377a9b}.node h2{font-size:19px;margin:0 0 6px}.node p{font-size:13px;color:var(--muted);margin:0}.node code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#8ed8fa;font-size:12px;margin-top:12px}.connector{color:var(--blue);text-align:center;font-size:11px}.connector svg{display:block;width:54px;margin:0 auto 6px}.connector span{color:var(--muted)}
+    .control-track{display:grid;grid-template-columns:1fr 80px 1fr 80px 1fr;align-items:stretch}.control-node{padding:17px 19px;border:1px solid #695637;background:#28251f}.control-node h3{font-size:16px;margin:0 0 5px}.control-node p{font-size:12px;color:#c6bda9;margin:0}.control-node.neutral{background:var(--panel2);border-color:var(--line)}.control-node.neutral p{color:var(--muted)}.control-link{display:grid;place-items:center;color:var(--amber)}.control-link svg{width:42px}
+    .responsibility{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.owner{padding:20px 24px;border:1px solid var(--line);background:var(--panel)}.owner h3{font-size:15px;margin:0 0 12px;color:var(--blue)}.owner.business h3{color:var(--amber)}.owner ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.owner li{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:4px}
+    .warning{display:flex;gap:14px;margin-top:18px;padding:16px 20px;border-left:3px solid var(--amber);background:#25241f;color:#ddd4c1;font-size:13px}.warning strong{color:var(--amber);white-space:nowrap}.warning p{margin:0}
+    @media(max-width:900px){.page{padding:24px 18px}.hero{grid-template-columns:1fr;gap:20px}.legend{justify-self:start}.lane{padding:18px}.lane-head{grid-template-columns:1fr;gap:6px}.message-track,.control-track{grid-template-columns:1fr}.connector{height:66px;display:grid;place-items:center}.connector svg{transform:rotate(90deg);margin:0}.connector span{display:none}.control-link{height:52px}.control-link svg{transform:rotate(90deg)}.responsibility{grid-template-columns:1fr}.warning{flex-direction:column;gap:5px}.hero p{font-size:16px}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top"><div class="brand"><img src="assets/logo-light.png" alt="环信">环信 · 商家多角色会话</div><div class="direction">方向 C · 双通道运行图</div></header>
+    <section class="hero"><div><h1>两条通道，<br><span>一套会话模型</span></h1><p>聊天消息走环信 SDK；建群、角色、权限与审计走业务 API。职责分离，让 IM 能力与业务治理各自清晰。</p></div><div class="legend"><span><i></i>IM 消息通道</span><span><i></i>业务控制通道</span></div></section>
+    <section class="channels" aria-label="IM 消息通道与业务控制通道">
+      <article class="lane">
+        <div class="lane-head"><div class="lane-title">IM 消息通道</div><p>每个“买家 × 商家 × 角色”关系对应一个独立私有群</p></div>
+        <div class="message-track">
+          <div class="node"><h2>买家客户端</h2><p>自己的环信账号<br>独立的角色会话视图</p><code>Easemob Web / App SDK</code></div>
+          <div class="connector"><svg viewBox="0 0 54 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h50M9 6l-7 6 7 6M45 6l7 6-7 6"/></svg><span>群消息</span></div>
+          <div class="node primary"><h2>环信 IM · 私有群</h2><p>群消息、漫游、离线消息、会话<br>群组映射由业务侧持久化</p><code>buyer × merchant × role → groupId</code></div>
+          <div class="connector"><svg viewBox="0 0 54 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h50M9 6l-7 6 7 6M45 6l7 6-7 6"/></svg><span>群消息</span></div>
+          <div class="node"><h2>商家工作台</h2><p>接待账号一次登录<br>统一接收负责的角色消息</p><code>Easemob SDK + Business API</code></div>
+        </div>
+      </article>
+      <article class="lane control">
+        <div class="lane-head"><div class="lane-title">业务控制通道</div><p>业务服务器是所有建群、成员调整、角色停用与权限变更的统一入口</p></div>
+        <div class="control-track">
+          <div class="control-node neutral"><h3>客户端提交业务操作</h3><p>发起或恢复会话、查询会话列表、管理角色</p></div>
+          <div class="control-link"><svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h44M40 6l6 6-6 6"/></svg></div>
+          <div class="control-node"><h3>业务服务器</h3><p>鉴权、幂等、建群、成员同步、角色生命周期与补偿</p></div>
+          <div class="control-link"><svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h44M40 6l6 6-6 6"/></svg></div>
+          <div class="control-node neutral"><h3>业务数据库</h3><p>角色、会话、成员、授权与操作审计的最终依据</p></div>
+        </div>
+      </article>
+    </section>
+    <section class="responsibility">
+      <article class="owner"><h3>环信 IM 提供</h3><ul><li>私有群组</li><li>群消息</li><li>漫游与离线消息</li><li>会话能力</li></ul></article>
+      <article class="owner business"><h3>业务侧实现</h3><ul><li>角色资料</li><li>聚合收件箱</li><li>成员授权</li><li>操作审计</li><li>会话生命周期</li></ul></article>
+    </section>
+    <aside class="warning"><strong>身份边界</strong><p>角色是业务身份，不必注册为环信账号；消息发送者仍是实际接待账号，不能将角色展示误认为消息级身份。</p></aside>
+  </main>
+</body>
+</html>

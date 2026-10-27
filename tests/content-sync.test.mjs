@@ -281,3 +281,20 @@ test('merchant multi-role solution retains group notification and receipt bounda
   for (const text of ['推送标题', '免打扰', '群消息已读回执', '控制台'])
     assert.ok(content.includes(text), `missing notification or receipt boundary: ${text}`)
 })
+
+test('merchant multi-role overview references published desktop and mobile images', () => {
+  const content = readFileSync(
+    new URL('../solutions/merchant-multi-role/index.md', import.meta.url),
+    'utf8',
+  )
+  assert.ok(content.includes('<a href="/solutions/merchant-multi-role/role-conversation-overview.png" target="_blank" rel="noreferrer" aria-label="查看商家多角色会话方案总览高清大图">'))
+  assert.ok(content.includes('<source media="(max-width: 768px)" srcset="/solutions/merchant-multi-role/role-conversation-overview-mobile.png">'))
+  assert.match(content, /<img src="\/solutions\/merchant-multi-role\/role-conversation-overview\.png" alt="商家多角色会话方案总览/)
+  assert.ok(content.includes('点击图片查看高清大图'))
+  for (const name of ['role-conversation-overview.png', 'role-conversation-overview-mobile.png']) {
+    const image = readFileSync(
+      new URL(`../public/solutions/merchant-multi-role/${name}`, import.meta.url),
+    )
+    assert.ok(image.length > 10000)
+  }
+})

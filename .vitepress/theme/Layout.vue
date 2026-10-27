@@ -1,14 +1,16 @@
 <script setup lang="ts">
 /**
  * 站点全局 Layout：接管 VitePress 默认布局并注入：
- * 1. 暗色切换圆形扩散动效（View Transitions，antfu vitepress skill 规范落地）
+ * 1. 暗色切换圆形扩散动效，尊重 prefers-reduced-motion
  * 2. 首页 hero 版本徽章（#home-hero-info-after 插槽），按产品文档上下文显示对应版本
  * 3. 桌面顶部与移动菜单中的自定义产品下拉
+ * 4. 文档页产品 / 分区 / 当前页面包屑
  */
 import { computed, nextTick, provide, watch } from 'vue'
 import { useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import UiKitDocsSwitcher from './components/UiKitDocsSwitcher.vue'
+import DocsBreadcrumb from './components/DocsBreadcrumb.vue'
 
 const { Layout } = DefaultTheme
 const { isDark, page } = useData()
@@ -45,7 +47,7 @@ const heroVersionText = computed(() => {
  * 不支持 startViewTransition 的浏览器直接切换（降级）。
  */
 provide('toggle-appearance', async ({ clientX: x, clientY: y }: { clientX: number, clientY: number }) => {
-  if (!document.startViewTransition) {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     isDark.value = !isDark.value
     return
   }
@@ -79,6 +81,10 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: { clientX: numbe
 
     <template #nav-screen-content-before>
       <UiKitDocsSwitcher />
+    </template>
+
+    <template #doc-before>
+      <DocsBreadcrumb />
     </template>
 
     <!-- home hero: version badge after tagline (before actions)，不覆盖默认 name/text/tagline -->

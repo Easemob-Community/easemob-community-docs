@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import type { HeadConfig } from 'vitepress'
+import { withCollapsibleGroups } from './support/sidebar'
 
 const BAIDU_TONGJI_ID = 'fe4106b5ec311f704294a641def7bbb3'
 const vueRoot = resolve(process.cwd(), process.env.VUE_UIKIT_ROOT || '../easemob-uikit-vue')
@@ -16,7 +18,9 @@ const { default: uniappDocs } = await import(
 const { default: solutionsDocs } = await import(
   pathToFileURL(resolve(process.cwd(), 'solutions.manifest.mjs')).href
 )
-const version = '__EASEMOB_UIKIT_VERSION__'
+const { version } = JSON.parse(
+  readFileSync(resolve(vueRoot, 'packages/uikit-im/package.json'), 'utf8'),
+)
 
 // 根 editLink：vue 页面沿用 vue 仓库 pattern；solutions 页面按 manifest entries
 // 映射回各自内容源的完整编辑地址，保证「在 GitHub 上编辑此页」真实可跳转。
@@ -44,10 +48,10 @@ const rootLocale = {
   themeConfig: {
     ...vueDocs.locale.themeConfig,
     nav: [...vueDocs.locale.themeConfig.nav, solutionsDocs.navItem],
-    sidebar: {
+    sidebar: withCollapsibleGroups({
       ...vueDocs.locale.themeConfig.sidebar,
       '/solutions/': solutionsDocs.sidebar,
-    },
+    }),
     // locale 级 editLink 优先级高于顶层 themeConfig.editLink，必须在这里覆盖
     editLink: {
       text: vueDocs.locale.themeConfig.editLink.text,
@@ -99,7 +103,13 @@ const config = withMermaid(defineConfig({
   ],
   locales: {
     root: rootLocale,
-    uniapp: uniappDocs.locale,
+    uniapp: {
+      ...uniappDocs.locale,
+      themeConfig: {
+        ...uniappDocs.locale.themeConfig,
+        sidebar: withCollapsibleGroups(uniappDocs.locale.themeConfig.sidebar),
+      },
+    },
   },
   themeConfig: {
     logo: { light: '/logo-light.png', dark: '/logo-dark.png' },

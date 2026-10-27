@@ -1,31 +1,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { useData, useRouter } from 'vitepress'
+import { getProductKey, productOptions } from '../docs-context'
 
 const router = useRouter()
 const { page } = useData()
-
-const options = [
-  { key: 'im', label: '单群聊 UIKit', link: '/' },
-  { key: 'uniapp', label: 'uniApp UIKit', link: '/uniapp/' },
-  // { key: 'chatroom', label: '聊天室 UIKit', link: '/chatroom/' },
-] as const
-
-type OptionKey = 'im' | 'uniapp' | 'chatroom'
+const options = productOptions
 
 const root = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
 const open = ref(false)
 const dropdownId = useId()
 
-const currentKey = computed<OptionKey>(() => {
-  if (page.value.relativePath.startsWith('uniapp/'))
-    return 'uniapp'
-  if (page.value.relativePath.startsWith('chatroom/'))
-    return 'chatroom'
-  return 'im'
-})
-
+const currentKey = computed(() => getProductKey(page.value.relativePath))
 const currentOption = computed(() => (
   options.find(option => option.key === currentKey.value) || options[0]
 ))
@@ -135,7 +122,7 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   background-color: var(--vp-c-bg);
   color: var(--vp-c-text-1);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
@@ -192,7 +179,7 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 6px 10px 7px;
   color: var(--vp-c-text-2);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 500;
   line-height: 1.4;
 }
@@ -212,7 +199,7 @@ onBeforeUnmount(() => {
   padding: 8px 10px;
   border-radius: 8px;
   color: var(--vp-c-text-1);
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-decoration: none;
   transition: background-color 160ms ease;
 }
@@ -272,7 +259,7 @@ onBeforeUnmount(() => {
   :global(.VPNavScreen .uikit-docs-switcher__trigger) {
     width: 100%;
     min-height: 48px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 
   :global(.VPNavScreen .uikit-docs-switcher__popover) {
@@ -284,7 +271,7 @@ onBeforeUnmount(() => {
 
   :global(.VPNavScreen .uikit-docs-switcher__option) {
     min-height: 44px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 }
 </style>

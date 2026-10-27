@@ -13,7 +13,8 @@ easemob-customer-service     # 解决方案文档：easemob-customer-docs/（清
 
 - Vue 文档继续使用现有根路径，组件 demo 直接编译 Vue 源码。
 - uniApp 文档位于 `/uniapp/`，只同步 manifest 显式声明的公开内容。
-- 解决方案文档位于 `/solutions/`（首个方案：智能客服 `/solutions/customer-service/`），页面清单由本仓库根目录 `solutions.manifest.mjs` 显式声明，内容源是 `easemob-customer-service` 仓库的 `easemob-customer-docs/`。
+- 解决方案总览位于 `/solutions/`。智能客服 `/solutions/customer-service/` 的正文来自 `easemob-customer-service` 仓库；商家多角色会话 `/solutions/merchant-multi-role/` 等独立方案可直接保存在本仓库 `solutions/` 下。
+- 所有解决方案页面均由本仓库根目录 `solutions.manifest.mjs` 显式声明；本地页面在 entry 上设置 `local: true`，并可用 `editUrlBase` 指定自己的编辑地址。
 - uniApp 的 `.uvue` / UTS 不由 VitePress 编译。后续交互 demo 应由 uniApp 仓库独立构建 H5，再以静态产物或外链接入。
 - `PLAN.md`、`STATUS.md`、SPIKE、REVIEW、RELEASE、EVAL 等内部材料禁止进入 uniApp 公开内容。
 
@@ -49,15 +50,15 @@ pnpm preview    # 预览 .content/.vitepress/dist
 
 ## 内容 manifest
 
-每个源码仓库通过 manifest 声明（解决方案例外：`solutions.manifest.mjs` 由本仓库持有，内容源仍指向 `CUSTOMER_SERVICE_ROOT`）：
+每个源码仓库通过 manifest 声明。解决方案例外：`solutions.manifest.mjs` 由本仓库持有，可同时登记 `CUSTOMER_SERVICE_ROOT` 远程内容和门户本地内容：
 
-- `entries`：源文件 / 目录到 `.content/` 的映射；
+- `entries`：源文件 / 目录到 `.content/` 的映射；解决方案本地页面设置 `local: true`，其 `from` 相对门户根目录解析；
 - `versionFiles`：产品版本来源；
 - `locale`：该产品独立的 nav、sidebar 和 editLink；
 - `markdownReplacements`（可选）：聚合路径变化后的 Markdown 链接重写；
 - `prependMarkdown`（可选）：同步时为每个 Markdown 页面注入的前缀（如逐页关闭 editLink 的 frontmatter）。
 
-新增公开页面时，同时登记 `entries` 和 sidebar。uniApp 不允许直接同步整个 `docs/` 目录。
+新增公开页面时，同时登记 `entries` 和 sidebar；解决方案本地页面还应设置对应仓库的 `editUrlBase`。uniApp 不允许直接同步整个 `docs/` 目录。
 
 VitePress 会序列化 `editLink.pattern` 函数，因此函数必须自包含，不能引用 manifest 外部变量。
 

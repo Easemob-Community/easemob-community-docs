@@ -293,26 +293,94 @@
   opacity: 0;
 }
 
-/* ========== 提示容器 ========== */
-.vp-doc .custom-block {
-  border-radius: 8px;
-  border-left-width: 3px;
+/* ========== 提示容器（custom-block / GitHub alerts） ========== */
+/* 两种写法产出同一套 DOM，这里统一着色：
+   - 容器语法 `::: tip|info|warning|danger|details`（VitePress 仅注册这 5 种）
+   - GitHub alerts `> [!NOTE|TIP|INFO|IMPORTANT|WARNING|CAUTION|DANGER] 标题`
+     （gfmAlerts 默认开启，note / important / caution 只有这条路径能产生）
+   默认主题把 --vp-custom-block-*-border 全设为 transparent，旧实现只补了 4 类左条色，
+   note / important / caution 会露出透明左条；这里统一换成纯底色块，
+   并给标题加语义色与句首图标，让警示类提示真正「跳出来」。
+   图标是内联 stroke SVG，经 mask 取 alpha、由 currentColor 上色，随主题色变化且不引外部资源。 */
+:root {
+  --doc-icon-tip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4'/%3E%3C/svg%3E");
+  --doc-icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E");
+  --doc-icon-note: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8'/%3E%3C/svg%3E");
+  --doc-icon-important: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'/%3E%3C/svg%3E");
+  --doc-icon-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01'/%3E%3C/svg%3E");
+  --doc-icon-danger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E");
 }
 
-.vp-doc .custom-block.tip {
-  border-left-color: var(--vp-c-brand-1);
+/* 基础样式：默认即 tip（品牌蓝）。不用左侧粗竖条——块级强调交给底色与语义色图标，
+   实色 3px 竖条 + 圆角在老版本浏览器里会呈现「括号」观感，且与站内其余卡片语言不统一。 */
+.vp-doc .custom-block {
+  --_accent: var(--vp-c-brand-1);
+  --_bg: var(--vp-c-brand-soft);
+  --_icon: var(--doc-icon-tip);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: var(--_bg);
+}
+
+/* 语义配色：每类只声明三个局部变量，底色/图标/标题色由基础样式消费 */
+.vp-doc .custom-block.info {
+  --_accent: var(--vp-c-brand-2);
+  --_icon: var(--doc-icon-info);
+}
+
+.vp-doc .custom-block.note {
+  --_accent: var(--vp-c-text-3);
+  --_bg: var(--vp-c-default-soft);
+  --_icon: var(--doc-icon-note);
+}
+
+.vp-doc .custom-block.important {
+  --_accent: var(--vp-c-purple-1);
+  --_bg: var(--vp-c-purple-soft);
+  --_icon: var(--doc-icon-important);
 }
 
 .vp-doc .custom-block.warning {
-  border-left-color: var(--vp-c-warning-1);
+  /* 主题的 --vp-c-warning-1 浅色下是偏棕的 #915930，做竖条发脏；
+     浅色换成琥珀保证警示感，暗色回落到主题变量（本身是亮黄）保证可读 */
+  --_accent: hsl(35, 92%, 45%);
+  --_bg: var(--vp-c-warning-soft);
+  --_icon: var(--doc-icon-warning);
 }
 
+.dark .vp-doc .custom-block.warning {
+  --_accent: var(--vp-c-warning-1);
+}
+
+.vp-doc .custom-block.caution,
 .vp-doc .custom-block.danger {
-  border-left-color: var(--vp-c-danger-1);
+  --_accent: var(--vp-c-danger-1);
+  --_bg: var(--vp-c-danger-soft);
+  --_icon: var(--doc-icon-danger);
 }
 
-.vp-doc .custom-block.info {
-  border-left-color: var(--vp-c-brand-2);
+/* details 折叠块保持中性：标题在 summary 里，不套句首图标 */
+.vp-doc .custom-block.details {
+  --_accent: var(--vp-c-divider);
+  --_bg: var(--vp-c-default-soft);
+}
+
+/* 标题：语义色 + 句首图标（图标走 mask，由 currentColor 跟随标题色） */
+.vp-doc .custom-block .custom-block-title {
+  color: var(--_accent);
+  font-weight: 700;
+}
+
+.vp-doc .custom-block .custom-block-title::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: -3px;
+  background-color: currentColor;
+  -webkit-mask: var(--_icon) center / contain no-repeat;
+  mask: var(--_icon) center / contain no-repeat;
 }
 
 /* ========== Demo 容器（vite-plugin-vitepress-demo → Element UI 风格） ========== */

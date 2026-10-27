@@ -16,7 +16,7 @@ const productManifests = {
   vue: 'apps/docs/docs.manifest.mjs',
   uniapp: 'docs/docs.manifest.mjs',
 }
-// 站壳本地持有的 manifest（相对本仓库根目录），内容源仍在 sibling 仓库
+// 站壳本地持有的 manifest（相对本仓库根目录）；entry 可分别声明远程或门户本地内容源
 const localManifests = {
   solutions: 'solutions.manifest.mjs',
 }
@@ -83,7 +83,7 @@ export async function loadManifest(sourceRoot, manifestRelativePath) {
   return importManifest(manifestPath)
 }
 
-export function syncProduct({ sourceRoot, manifest, outDir }) {
+export function syncProduct({ sourceRoot, manifest, outDir, localRoot }) {
   assertSafeManifest(manifest)
   for (const versionFile of Object.values(manifest.versionFiles)) {
     const versionPath = resolve(sourceRoot, versionFile)
@@ -95,9 +95,12 @@ export function syncProduct({ sourceRoot, manifest, outDir }) {
   }
 
   for (const entry of manifest.entries) {
-    const source = resolve(sourceRoot, entry.from)
+    const entrySourceRoot = entry.local ? localRoot : sourceRoot
+    if (!entrySourceRoot)
+      throw new Error(`localRoot is required for local content: ${entry.from}`)
+    const source = resolve(entrySourceRoot, entry.from)
     const destination = resolve(outDir, entry.to)
-    assertInside(sourceRoot, source, 'Manifest source points outside the source root')
+    assertInside(entrySourceRoot, source, 'Manifest source points outside the source root')
     assertInside(outDir, destination, 'Manifest destination points outside the content root')
     if (!existsSync(source))
       throw new Error(`Declared source does not exist: ${source}`)
@@ -172,7 +175,7 @@ export async function syncAll({ generate = false, cwd = projectRoot } = {}) {
   copyShell(outDir)
 
   for (const { sourceRoot, manifest } of products)
-    syncProduct({ sourceRoot, manifest, outDir })
+    syncProduct({ sourceRoot, manifest, outDir, localRoot: projectRoot })
   assertPublicContent(outDir)
   return outDir
 }

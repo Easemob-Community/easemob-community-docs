@@ -87,6 +87,44 @@ test('product sync copies only declared content and validates version files', t 
   assert.throws(() => readFileSync(join(outDir, 'uniapp/STATUS.md')), /ENOENT/)
 })
 
+test('product sync resolves local entries from the portal root', t => {
+  const root = fixture(t)
+  const remoteRoot = join(root, 'remote')
+  const localRoot = join(root, 'portal')
+  const outDir = join(root, 'out')
+  mkdirSync(join(remoteRoot, 'docs'), { recursive: true })
+  mkdirSync(join(localRoot, 'solutions'), { recursive: true })
+  writeFileSync(join(remoteRoot, 'package.json'), '{"version":"1.0.0"}')
+  writeFileSync(join(remoteRoot, 'docs/remote.md'), 'remote guide')
+  writeFileSync(join(localRoot, 'solutions/local.md'), 'local guide')
+  const productManifest = manifest([
+    { from: 'docs/remote.md', to: 'solutions/remote.md' },
+    { from: 'solutions/local.md', to: 'solutions/local.md', local: true },
+  ])
+
+  syncProduct({ sourceRoot: remoteRoot, localRoot, manifest: productManifest, outDir })
+
+  assert.equal(readFileSync(join(outDir, 'solutions/remote.md'), 'utf8'), 'remote guide')
+  assert.equal(readFileSync(join(outDir, 'solutions/local.md'), 'utf8'), 'local guide')
+})
+
+test('product sync requires localRoot for local entries', t => {
+  const root = fixture(t)
+  const productManifest = manifest([
+    { from: 'solutions/local.md', to: 'solutions/local.md', local: true },
+  ])
+  writeFileSync(join(root, 'package.json'), '{"version":"1.0.0"}')
+
+  assert.throws(
+    () => syncProduct({
+      sourceRoot: root,
+      manifest: productManifest,
+      outDir: join(root, 'out'),
+    }),
+    /localRoot is required for local content/,
+  )
+})
+
 test('product sync applies manifest link replacements only to Markdown output', t => {
   const root = fixture(t)
   const outDir = join(root, 'out')
@@ -191,14 +229,55 @@ test('manifest validation rejects a non-string prependMarkdown', () => {
   assert.throws(() => assertSafeManifest(productManifest), /prependMarkdown must be a string/)
 })
 
-test('repo solutions manifest passes safety validation and declares unique destinations', async () => {
+test('repo solutions manifest keeps customer service routes and declares independent local solutions', async () => {
   const { default: solutionsManifest } = await import('../solutions.manifest.mjs')
   assertSafeManifest(solutionsManifest)
   assert.equal(solutionsManifest.product, 'solutions')
   assert.deepEqual(solutionsManifest.versionFiles, {})
-  assert.ok(solutionsManifest.entries.length > 0)
-  for (const entry of solutionsManifest.entries) {
+
+  const remoteEntries = solutionsManifest.entries.filter(entry => !entry.local)
+  assert.deepEqual(remoteEntries.map(entry => entry.to), [
+    'solutions/customer-service/index.md',
+    'solutions/customer-service/product-design.md',
+    'solutions/customer-service/server.md',
+    'solutions/customer-service/web-visitor.md',
+    'solutions/customer-service/console.md',
+    'solutions/customer-service/mobile-flutter.md',
+    'solutions/customer-service/api-database.md',
+    'solutions/customer-service/deployment.md',
+  ])
+  for (const entry of remoteEntries)
     assert.ok(entry.from.startsWith('easemob-customer-docs/'), `unexpected source: ${entry.from}`)
-    assert.ok(entry.to.startsWith('solutions/'), `unexpected destination: ${entry.to}`)
-  }
+
+  const localEntries = solutionsManifest.entries.filter(entry => entry.local)
+  assert.deepEqual(localEntries.map(entry => [entry.from, entry.to]), [
+    ['solutions/index.md', 'solutions/index.md'],
+    ['solutions/merchant-multi-role/index.md', 'solutions/merchant-multi-role/index.md'],
+  ])
+  for (const entry of localEntries)
+    assert.equal(entry.editUrlBase, 'https://github.com/Easemob-Community/easemob-community-docs/edit/main/')
+  assert.equal(solutionsManifest.editUrlBase, 'https://github.com/Easemob-Community/easemob-customer-service/edit/main/')
+
+  assert.deepEqual(solutionsManifest.navItem, {
+    text: '解决方案',
+    link: '/solutions/',
+    activeMatch: '^/solutions/',
+  })
+  assert.deepEqual(solutionsManifest.sidebar.map(group => group.text), [
+    '解决方案总览',
+    '智能客服（客户全场景方案）',
+    '商家多角色会话',
+  ])
+  assert.deepEqual(solutionsManifest.sidebar[2].items, [
+    { text: '技术方案', link: '/solutions/merchant-multi-role/' },
+  ])
+})
+
+test('merchant multi-role solution retains group notification and receipt boundaries', () => {
+  const content = readFileSync(
+    new URL('../solutions/merchant-multi-role/index.md', import.meta.url),
+    'utf8',
+  )
+  for (const text of ['推送标题', '免打扰', '群消息已读回执', '控制台'])
+    assert.ok(content.includes(text), `missing notification or receipt boundary: ${text}`)
 })

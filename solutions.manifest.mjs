@@ -1,10 +1,10 @@
-// 解决方案内容清单：由本仓库（站壳）持有，内容源是 sibling 仓库
-// ../easemob-customer-service 下的 easemob-customer-docs/（可用 CUSTOMER_SERVICE_ROOT 覆盖）。
-// 与 uniapp manifest 同构：显式页面清单，entries / sidebar / nav / editLink 全部由 pages 派生；
-// 新增解决方案或新页面时只改 pages。
+// 解决方案内容清单：由本仓库（站壳）持有。智能客服正文来自 sibling 仓库
+// ../easemob-customer-service（可用 CUSTOMER_SERVICE_ROOT 覆盖），其他方案可放在本仓库。
+// 新增页面时显式登记 entries / sidebar；本地页面使用 local: true，并指定自己的 editUrlBase。
 const SOURCE_DIR = 'easemob-customer-docs'
 const DEST_DIR = 'solutions/customer-service'
 const REPO_URL = 'https://github.com/Easemob-Community/easemob-customer-service'
+const PORTAL_EDIT_URL_BASE = 'https://github.com/Easemob-Community/easemob-community-docs/edit/main/'
 
 const pages = [
   { source: 'README.md', slug: 'index', text: '方案总览' },
@@ -17,6 +17,21 @@ const pages = [
   { source: '07-部署运维与测试.md', slug: 'deployment', text: '部署运维与测试' },
 ]
 
+const localEntries = [
+  {
+    from: 'solutions/index.md',
+    to: 'solutions/index.md',
+    local: true,
+    editUrlBase: PORTAL_EDIT_URL_BASE,
+  },
+  {
+    from: 'solutions/merchant-multi-role/index.md',
+    to: 'solutions/merchant-multi-role/index.md',
+    local: true,
+    editUrlBase: PORTAL_EDIT_URL_BASE,
+  },
+]
+
 function pageLink(page) {
   return page.slug === 'index' ? `/${DEST_DIR}/` : `/${DEST_DIR}/${page.slug}`
 }
@@ -24,21 +39,32 @@ function pageLink(page) {
 export default {
   product: 'solutions',
   repoUrl: REPO_URL,
-  // 源文件在 GitHub 上的编辑地址前缀，配合 entries 生成逐页 editLink
+  // 远程源文件的默认编辑地址；本地 entry 用 editUrlBase 覆盖。
   editUrlBase: `${REPO_URL}/edit/main/`,
-  entries: pages.map(page => ({
-    from: `${SOURCE_DIR}/${page.source}`,
-    to: `${DEST_DIR}/${page.slug}.md`,
-  })),
+  entries: [
+    ...pages.map(page => ({
+      from: `${SOURCE_DIR}/${page.source}`,
+      to: `${DEST_DIR}/${page.slug}.md`,
+    })),
+    ...localEntries,
+  ],
   versionFiles: {},
-  navItem: { text: '解决方案', link: `/${DEST_DIR}/`, activeMatch: '^/solutions/' },
+  navItem: { text: '解决方案', link: '/solutions/', activeMatch: '^/solutions/' },
   sidebar: [
+    {
+      text: '解决方案总览',
+      items: [{ text: '全部解决方案', link: '/solutions/' }],
+    },
     {
       text: '智能客服（客户全场景方案）',
       items: [
         ...pages.map(page => ({ text: page.text, link: pageLink(page) })),
         { text: 'GitHub 仓库 ↗', link: REPO_URL },
       ],
+    },
+    {
+      text: '商家多角色会话',
+      items: [{ text: '技术方案', link: '/solutions/merchant-multi-role/' }],
     },
   ],
 }

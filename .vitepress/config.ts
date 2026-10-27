@@ -19,19 +19,22 @@ const { default: solutionsDocs } = await import(
 const version = '__EASEMOB_UIKIT_VERSION__'
 
 // 根 editLink：vue 页面沿用 vue 仓库 pattern；solutions 页面按 manifest entries
-// 映射回 easemob-customer-service 的源文件，保证「在 GitHub 上编辑此页」真实可跳转。
+// 映射回各自内容源的完整编辑地址，保证「在 GitHub 上编辑此页」真实可跳转。
 // VitePress 会序列化 pattern 函数（必须自包含、不能闭包引用外部变量），
-// 因此用 new Function 生成，把 solutions 的 页面→源文件 映射以字面量内联进函数体，
+// 因此用 new Function 生成，把 solutions 的 页面→编辑地址 映射以字面量内联进函数体，
 // 单一数据源仍是 solutions.manifest.mjs 的 entries。
 const solutionsEditMap = Object.fromEntries(
-  solutionsDocs.entries.map((entry: { from: string, to: string }) => [entry.to, entry.from]),
+  solutionsDocs.entries.map((entry: { from: string, to: string, editUrlBase?: string }) => [
+    entry.to,
+    `${entry.editUrlBase || solutionsDocs.editUrlBase}${entry.from}`,
+  ]),
 )
 const vueEditPattern: string = vueDocs.locale.themeConfig.editLink.pattern
 const rootEditLinkPattern = new Function(
   'page',
   `const map = ${JSON.stringify(solutionsEditMap)}
-const source = map[page.relativePath]
-if (source) return ${JSON.stringify(solutionsDocs.editUrlBase)} + source
+const url = map[page.relativePath]
+if (url) return url
 return ${JSON.stringify(vueEditPattern)}.replace(':path', page.relativePath)`,
 ) as (page: { relativePath: string }) => string
 
@@ -60,6 +63,32 @@ const config = withMermaid(defineConfig({
   cleanUrls: false,
   ignoreDeadLinks: [/packages\/uikit/],
   srcExclude: ['chatroom/**'],
+  markdown: {
+    config: (md) => {
+      // GitHub alerts 的默认标题是英文类型名（TIP / WARNING / …）：VitePress 内置插件
+      // 在 core 阶段把 `> [!WARNING]` 转成 github_alert_open token 并写入 meta.title，
+      // 这里在链条末尾换成中文；手写标题（`> [!WARNING] 数据会丢`）保持原样。
+      // 只在标题等于类型名时替换，避免覆盖作者自定义的文案。
+      const alertLabels: Record<string, string> = {
+        note: '注意',
+        tip: '提示',
+        info: '说明',
+        important: '重要',
+        warning: '警告',
+        caution: '危险',
+        danger: '危险',
+      }
+      md.core.ruler.push('easemob-alert-labels', (state) => {
+        for (const token of state.tokens) {
+          if (token.type !== 'github_alert_open' || !token.meta?.type) continue
+          const label = alertLabels[token.meta.type]
+          if (label && token.meta.title?.toLowerCase() === token.meta.type) {
+            token.meta.title = label
+          }
+        }
+      })
+    },
+  },
   head: [
     ['link', { rel: 'icon', href: '/favicon.png', type: 'image/png' }],
     ...(process.env.NODE_ENV === 'production'

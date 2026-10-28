@@ -158,7 +158,7 @@ async function copyName(name: string) {
   min-width: 200px;
   padding: 8px 12px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
+  border-radius: var(--doc-radius-md);
   background: var(--vp-c-bg);
   color: var(--vp-c-text-1);
   font-size: 14px;
@@ -178,9 +178,9 @@ async function copyName(name: string) {
   margin-top: 48px;
 }
 .icon-gallery__section {
-  margin: 12px 0;
+  margin: var(--doc-space-3) 0;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
+  border-radius: var(--doc-radius-md);
   overflow: hidden;
 }
 .icon-gallery__title {
@@ -206,7 +206,7 @@ async function copyName(name: string) {
   margin-right: 4px;
   font-size: 12px;
   color: var(--vp-c-text-3);
-  transition: transform 0.15s;
+  transition: transform var(--doc-motion-fast) var(--doc-motion-ease-standard);
 }
 .icon-gallery__section[open] > .icon-gallery__title::before {
   transform: rotate(90deg);
@@ -232,14 +232,16 @@ async function copyName(name: string) {
   gap: 4px;
   padding: 12px 8px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  transition: background-color 0.2s, border-color 0.2s;
+  border-radius: var(--doc-radius-md);
+  transition:
+    background-color var(--doc-motion-base) var(--doc-motion-ease-standard),
+    border-color var(--doc-motion-base) var(--doc-motion-ease-standard);
   cursor: pointer;
 }
 .icon-gallery__item:hover,
 .icon-gallery__item.is-copied {
   background-color: var(--vp-c-bg-soft);
-  border-color: var(--vp-c-brand);
+  border-color: var(--vp-c-brand-1);
 }
 .icon-gallery__name {
   font-size: 11px;
@@ -249,9 +251,9 @@ async function copyName(name: string) {
 }
 .icon-gallery__copy {
   font-size: 10px;
-  color: var(--vp-c-brand);
+  color: var(--vp-c-brand-1);
   opacity: 0;
-  transition: opacity 0.2s;
+  transition: opacity var(--doc-motion-base) var(--doc-motion-ease-standard);
 }
 .icon-gallery__item:hover .icon-gallery__copy,
 .icon-gallery__item.is-copied .icon-gallery__copy {
@@ -261,5 +263,13 @@ async function copyName(name: string) {
   margin-top: 24px;
   color: var(--vp-c-text-2);
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-gallery__title::before,
+  .icon-gallery__item,
+  .icon-gallery__copy {
+    transition: none;
+  }
 }
 </style>

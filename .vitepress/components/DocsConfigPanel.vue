@@ -182,7 +182,7 @@ function isActive(item: ConfigItem, option: ConfigOption) {
 .docs-config-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--doc-space-3);
 }
 
 .docs-config-panel__title {
@@ -194,13 +194,13 @@ function isActive(item: ConfigItem, option: ConfigOption) {
 .docs-config-panel__item {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--doc-space-1);
 }
 
 .docs-config-panel__label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--doc-space-1);
   font-size: 12px;
   font-weight: 600;
   color: var(--vp-c-text-2);
@@ -220,55 +220,65 @@ function isActive(item: ConfigItem, option: ConfigOption) {
   line-height: 1;
   color: var(--vp-c-text-3);
   cursor: help;
-  outline: none;
   transition:
-    border-color 0.15s,
-    color 0.15s;
+    border-color var(--doc-motion-fast) var(--doc-motion-ease-standard),
+    color var(--doc-motion-fast) var(--doc-motion-ease-standard);
 }
 
-.docs-config-panel__help:hover,
+.docs-config-panel__help:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
 .docs-config-panel__help:focus-visible {
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-brand-1);
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
 }
 
 .docs-config-panel__options {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--doc-space-1);
 }
 
 .docs-config-panel__option {
   padding: 3px 10px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
+  border-radius: var(--doc-radius-sm);
   background-color: var(--vp-c-bg);
   color: var(--vp-c-text-2);
   font-size: 12px;
   line-height: 1.6;
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    color 0.15s,
-    background-color 0.15s;
+    border-color var(--doc-motion-fast) var(--doc-motion-ease-standard),
+    color var(--doc-motion-fast) var(--doc-motion-ease-standard),
+    background-color var(--doc-motion-fast) var(--doc-motion-ease-standard);
+}
+
+.docs-config-panel__option:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
 }
 
 .docs-config-panel__option:hover {
   border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
+  color: var(--doc-nav-active-text);
 }
 
 .docs-config-panel__option--active {
   border-color: var(--vp-c-brand-1);
   background-color: var(--vp-c-brand-soft);
-  color: var(--vp-c-brand-1);
+  color: var(--doc-nav-active-text);
   font-weight: 600;
 }
 
 .docs-config-panel__check {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--doc-space-1);
   font-size: 12px;
   color: var(--vp-c-text-2);
   cursor: pointer;
@@ -282,14 +292,14 @@ function isActive(item: ConfigItem, option: ConfigOption) {
 .docs-config-panel__number {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--doc-space-1);
 }
 
 .docs-config-panel__number input {
   width: 72px;
   padding: 3px 8px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
+  border-radius: var(--doc-radius-sm);
   background-color: var(--vp-c-bg);
   color: var(--vp-c-text-1);
   font-size: 12px;
@@ -298,7 +308,8 @@ function isActive(item: ConfigItem, option: ConfigOption) {
 
 .docs-config-panel__number input:focus {
   border-color: var(--vp-c-brand-1);
-  outline: none;
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 1px;
 }
 
 .docs-config-panel__number span {
@@ -310,8 +321,8 @@ function isActive(item: ConfigItem, option: ConfigOption) {
   position: fixed;
   z-index: 10000;
   max-width: 280px;
-  padding: 8px 10px;
-  border-radius: 6px;
+  padding: var(--doc-space-2) 10px;
+  border-radius: var(--doc-radius-md);
   background-color: var(--vp-c-bg-elv);
   color: var(--vp-c-text-1);
   border: 1px solid var(--vp-c-divider);
@@ -319,16 +330,25 @@ function isActive(item: ConfigItem, option: ConfigOption) {
   font-weight: 400;
   line-height: 1.6;
   letter-spacing: normal;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--doc-shadow-lg);
 }
 
 .docs-config-tip-fade-enter-active,
 .docs-config-tip-fade-leave-active {
-  transition: opacity 0.15s ease;
+  transition: opacity var(--doc-motion-fast) var(--doc-motion-ease-standard);
 }
 
 .docs-config-tip-fade-enter-from,
 .docs-config-tip-fade-leave-to {
   opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-config-panel__help,
+  .docs-config-panel__option,
+  .docs-config-tip-fade-enter-active,
+  .docs-config-tip-fade-leave-active {
+    transition: none;
+  }
 }
 </style>

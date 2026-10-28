@@ -115,18 +115,21 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--doc-space-2);
   min-height: 36px;
   padding: 4px 10px 4px 12px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
+  border-radius: var(--doc-radius-md);
   background-color: var(--vp-c-bg);
   color: var(--vp-c-text-1);
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    border-color var(--doc-motion-base) var(--doc-motion-ease-standard),
+    background-color var(--doc-motion-base) var(--doc-motion-ease-standard),
+    box-shadow var(--doc-motion-base) var(--doc-motion-ease-standard);
 }
 
 .uikit-docs-switcher__trigger:hover,
@@ -154,7 +157,7 @@ onBeforeUnmount(() => {
   stroke-linecap: round;
   stroke-linejoin: round;
   color: var(--vp-c-text-2);
-  transition: transform 160ms ease;
+  transition: transform var(--doc-motion-fast) var(--doc-motion-ease-standard);
 }
 
 .uikit-docs-switcher__trigger.open .uikit-docs-switcher__chevron {
@@ -167,11 +170,11 @@ onBeforeUnmount(() => {
   left: 0;
   z-index: 30;
   min-width: 208px;
-  padding: 6px;
+  padding: var(--doc-space-1);
   border: 1px solid var(--vp-c-divider);
-  border-radius: 12px;
+  border-radius: var(--doc-radius-lg);
   background-color: var(--vp-c-bg);
-  box-shadow: var(--vp-shadow-3);
+  box-shadow: var(--doc-shadow-lg);
   transform-origin: top left;
 }
 
@@ -194,14 +197,14 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--doc-space-4);
   min-height: 40px;
-  padding: 8px 10px;
-  border-radius: 8px;
+  padding: var(--doc-space-2) 10px;
+  border-radius: var(--doc-radius-md);
   color: var(--vp-c-text-1);
   font-size: 0.8125rem;
   text-decoration: none;
-  transition: background-color 160ms ease;
+  transition: background-color var(--doc-motion-fast) var(--doc-motion-ease-standard);
 }
 
 .uikit-docs-switcher__option:hover {
@@ -226,7 +229,9 @@ onBeforeUnmount(() => {
 
 .uikit-docs-dropdown-enter-active,
 .uikit-docs-dropdown-leave-active {
-  transition: opacity 140ms ease, transform 140ms ease;
+  transition:
+    opacity var(--doc-motion-fast) var(--doc-motion-ease-standard),
+    transform var(--doc-motion-fast) var(--doc-motion-ease-standard);
 }
 
 .uikit-docs-dropdown-enter-from,
@@ -242,6 +247,13 @@ onBeforeUnmount(() => {
   .uikit-docs-dropdown-enter-active,
   .uikit-docs-dropdown-leave-active {
     transition: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 959px) {
+  /* 该区间顶栏仍显示产品下拉，导航抽屉里不再重复一份 */
+  :global(.VPNavScreen .uikit-docs-switcher) {
+    display: none;
   }
 }
 
@@ -265,8 +277,8 @@ onBeforeUnmount(() => {
   :global(.VPNavScreen .uikit-docs-switcher__popover) {
     position: static;
     width: 100%;
-    margin-top: 8px;
-    box-shadow: var(--vp-shadow-2);
+    margin-top: var(--doc-space-2);
+    box-shadow: var(--doc-shadow-sm);
   }
 
   :global(.VPNavScreen .uikit-docs-switcher__option) {

@@ -5,6 +5,7 @@ import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import type { HeadConfig } from 'vitepress'
 import { withCollapsibleGroups } from './support/sidebar'
+import { withAccessibleTables } from './support/table-wrapper.mjs'
 
 const BAIDU_TONGJI_ID = 'fe4106b5ec311f704294a641def7bbb3'
 const vueRoot = resolve(process.cwd(), process.env.VUE_UIKIT_ROOT || '../easemob-uikit-vue')
@@ -91,6 +92,10 @@ const config = withMermaid(defineConfig({
           }
         }
       })
+
+      // 表格统一包一层可聚焦滚动区域：宽表在自身容器内横向滚动，
+      // 并保留原生 table/thead/tbody 语义；不影响上面的 GitHub Alert 规则。
+      withAccessibleTables(md)
     },
   },
   head: [

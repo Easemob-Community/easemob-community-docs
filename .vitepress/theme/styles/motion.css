@@ -1,0 +1,34 @@
+/**
+ * 局部共享动效
+ * 文档路由直接切换，避免新旧全文在整页快照中叠化。
+ * 侧栏只动画 opacity 与 transform，不测量高度、不动画 width/height/padding。
+ */
+
+/* ========== 侧栏折叠 ========== */
+/* 展开时子项轻微淡入 + 位移；折叠由 VitePress 的 display: none 直接完成，
+   不测量内容高度，也不动画布局属性。首次加载由 .no-transition 抑制。 */
+#app .VPSidebar .VPSidebarItem.collapsible:not(.collapsed) > .items {
+  animation: doc-sidebar-items-in var(--doc-motion-base) var(--doc-motion-ease-decel);
+}
+
+#app .VPSidebar .group.no-transition .VPSidebarItem.collapsible:not(.collapsed) > .items {
+  animation: none;
+}
+
+@keyframes doc-sidebar-items-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app .VPSidebar .VPSidebarItem.collapsible:not(.collapsed) > .items {
+    animation: none;
+  }
+}

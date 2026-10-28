@@ -16,14 +16,17 @@ export default {
   enhanceApp({ app, router }) {
     app.use(createPinia())
     app.use(UIKit)
+
     // 百度统计 SPA 路由切换手动上报 pageview：hm.js 只自动统计首次加载，
     // 文档站客户端路由切换不产生新 pageview，需显式 _hmt.push；
     // dev 下未注入 hm.js，_hmt 为 undefined，可选链天然静默跳过
     router.onAfterRouteChanged = (to) => {
       // SSR 构建期 render 也会触发路由跳转，Node 环境无 window，直接跳过
-      if (typeof window === 'undefined') return
+      if (typeof window === 'undefined')
+        return
       window._hmt?.push(['_trackPageview', to])
     }
+
     // 文档 demo 容器（对应 markdown 中的 <demo src="..." />），
     // DemoBlock 内部用 ClientOnly 包裹，避免 SSR 预渲染时访问浏览器 API
     app.component('demo', DemoBlock)

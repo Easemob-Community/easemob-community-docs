@@ -25,6 +25,6 @@ defineProps<{
   min-height: 48px;
   margin: 0 0 16px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
+  border-radius: var(--doc-radius-md);
 }
 </style>

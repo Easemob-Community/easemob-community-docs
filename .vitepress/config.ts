@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { defineConfig } from 'vitepress'
@@ -19,10 +18,6 @@ const { default: uniappDocs } = await import(
 const { default: solutionsDocs } = await import(
   pathToFileURL(resolve(process.cwd(), 'solutions.manifest.mjs')).href
 )
-const { version } = JSON.parse(
-  readFileSync(resolve(vueRoot, 'packages/uikit-im/package.json'), 'utf8'),
-)
-
 // 根 editLink：vue 页面沿用 vue 仓库 pattern；solutions 页面按 manifest entries
 // 映射回各自内容源的完整编辑地址，保证「在 GitHub 上编辑此页」真实可跳转。
 // VitePress 会序列化 pattern 函数（必须自包含、不能闭包引用外部变量），
@@ -63,8 +58,8 @@ const rootLocale = {
 
 const config = withMermaid(defineConfig({
   lang: 'zh-CN',
-  title: 'Easemob UIKit',
-  description: '环信 UIKit 官方文档',
+  title: '环信开发者社区文档站',
+  description: '环信开发者社区文档站，收录解决方案、社区代码生态插件、Vue UIKit 与 uni-app 技术文档。',
   cleanUrls: false,
   ignoreDeadLinks: [/packages\/uikit/],
   srcExclude: ['chatroom/**'],
@@ -118,7 +113,7 @@ const config = withMermaid(defineConfig({
   },
   themeConfig: {
     logo: { light: '/logo-light.png', dark: '/logo-dark.png' },
-    siteTitle: 'Easemob UIKit',
+    siteTitle: '环信开发者社区文档站',
     outline: {
       level: [2, 3],
       label: '本页目录',
@@ -159,8 +154,8 @@ const config = withMermaid(defineConfig({
       },
     },
     footer: {
-      message: '基于 VitePress 构建 · 环信 Easemob UIKit',
-      copyright: `Copyright © 2024-${new Date().getFullYear()} Easemob · UIKit v${version}`,
+      message: '基于 VitePress 构建 · 环信开发者社区',
+      copyright: `Copyright © 2024-${new Date().getFullYear()} Easemob Community`,
     },
     editLink: {
       text: vueDocs.locale.themeConfig.editLink.text,

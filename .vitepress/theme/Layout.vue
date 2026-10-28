@@ -5,12 +5,14 @@
  * 2. 首页 hero 版本徽章（#home-hero-info-after 插槽），按产品文档上下文显示对应版本
  * 3. 桌面顶部与移动菜单中的自定义产品下拉
  * 4. 文档页产品 / 分区 / 当前页面包屑
+ * 5. 入口 HTML 指纹变化后的新版本刷新提示
  */
 import { computed, nextTick, provide, watch } from 'vue'
 import { useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import UiKitDocsSwitcher from './components/UiKitDocsSwitcher.vue'
 import DocsBreadcrumb from './components/DocsBreadcrumb.vue'
+import CheckUpdates from './components/CheckUpdates.vue'
 
 const { Layout } = DefaultTheme
 const { isDark, page } = useData()
@@ -92,6 +94,10 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: { clientX: numbe
       <p class="uikit-hero-version">
         <span class="doc-badge">{{ heroVersionText }}</span>
       </p>
+    </template>
+
+    <template #layout-bottom>
+      <CheckUpdates />
     </template>
   </Layout>
 </template>

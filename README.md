@@ -48,6 +48,8 @@ pnpm preview    # 预览 .content/.vitepress/dist
 
 构建产物：`.content/.vitepress/dist`。当前站点保持 `cleanUrls: false`，部署时需保留 `.html` 对象访问方式。
 
+站点会每分钟 GET 请求入口 HTML，通过 `ETag`（优先）或 `Last-Modified` 指纹检测新构建；首次请求只建立基线，指纹变化后停止轮询并提示刷新。页面隐藏时暂停检测，回到前台立即检查；`localhost` 与 `127.0.0.1` 不发起检测。部署时需确保入口 HTML 不被长期缓存，且服务器或 CDN 会返回随发布变化的 `ETag` 或 `Last-Modified`，否则无法提示更新。
+
 ## 内容 manifest
 
 每个源码仓库通过 manifest 声明。解决方案例外：`solutions.manifest.mjs` 由本仓库持有，可同时登记 `CUSTOMER_SERVICE_ROOT` 远程内容和门户本地内容：

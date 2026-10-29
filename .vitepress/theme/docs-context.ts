@@ -75,6 +75,7 @@ const docsSectionNavigation: Readonly<Record<Exclude<ProductKey, 'portal'>, read
     { label: '设计与运行', link: '/uniapp/guide/theme-i18n', icon: 'sparkles', match: path => /^(theme-i18n|design-tokens|styling|platform|faq)\.md$/.test(uniappGuidePage(path)) },
     { label: '进阶接入', link: '/uniapp/guide/multi-scenario', icon: 'layers', match: path => /^(multi-scenario|ai-stream|weapp-sdk-subpackage|on-demand|harmony-realdevice-run)\.md$/.test(uniappGuidePage(path)) },
     { label: '示例与版本', link: '/uniapp/guide/demo', icon: 'package', match: path => /^(demo|changelog)\.md$/.test(uniappGuidePage(path)) },
+    { label: '界面参考', link: '/uniapp/guide/screenshots', icon: 'file', match: path => uniappGuidePage(path) === 'screenshots.md' },
   ],
   solutions: [
     { label: '总览', link: '/solutions/', icon: 'layers', sidebarGroup: '解决方案总览', match: path => path === 'solutions/index.md' },

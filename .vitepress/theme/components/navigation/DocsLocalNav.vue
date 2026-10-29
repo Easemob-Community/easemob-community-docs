@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { onContentUpdated, useData, useRoute } from 'vitepress'
 import { getHeaders } from 'vitepress/dist/client/theme-default/composables/outline.js'
+import { useMediaQuery } from '@vueuse/core'
 import DocsDrawer from './DocsDrawer.vue'
 import DocsSidebar from './DocsSidebar.vue'
 import DocsToc from './DocsToc.vue'
@@ -13,6 +14,8 @@ const { currentSection, hasSidebar, hasAside } = useDocsNavigation()
 const menuOpen = ref(false)
 const tocOpen = ref(false)
 const hasToc = ref(false)
+const pendingTocFocus = ref<string>()
+const isMobileViewport = useMediaQuery('(max-width: 1023px)')
 
 function refreshToc() {
   hasToc.value = hasAside.value && getHeaders(frontmatter.value.outline ?? theme.value.outline).length > 0
@@ -32,13 +35,29 @@ function closeMenu() {
   menuOpen.value = false
 }
 
-function closeToc() {
+function closeToc(link?: string) {
+  pendingTocFocus.value = link
   tocOpen.value = false
+}
+
+async function onTocClosed() {
+  if (!pendingTocFocus.value) return
+  const id = decodeURIComponent(pendingTocFocus.value.slice(1))
+  pendingTocFocus.value = undefined
+  await nextTick()
+  document.getElementById(id)?.focus({ preventScroll: true })
 }
 
 watch(() => route.path, () => {
   closeMenu()
   closeToc()
+})
+
+watch(isMobileViewport, mobile => {
+  if (!mobile) {
+    closeMenu()
+    closeToc()
+  }
 })
 
 onMounted(refreshToc)
@@ -76,7 +95,7 @@ onContentUpdated(refreshToc)
   <DocsDrawer v-model:open="menuOpen" side="left" :title="currentSection?.label || '文档导航'">
     <DocsSidebar mobile @navigate="closeMenu" />
   </DocsDrawer>
-  <DocsDrawer v-model:open="tocOpen" side="right" title="本页目录">
+  <DocsDrawer v-model:open="tocOpen" side="right" title="本页目录" @closed="onTocClosed">
     <DocsToc drawer @navigate="closeToc" />
   </DocsDrawer>
 </template>

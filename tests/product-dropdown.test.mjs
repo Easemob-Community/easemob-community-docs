@@ -50,8 +50,9 @@ async function renderSwitcher(currentKey) {
   return renderToString(app)
 }
 
-async function renderLayoutNavigation(showProductSwitcher) {
+async function renderLayoutNavigation() {
   const filename = '.vitepress/theme/components/navigation/SiteHeader.vue'
+  const navFilename = '.vitepress/theme/components/navigation/SiteHeaderNav.vue'
   const { descriptor, errors: parseErrors } = parse(
     readFileSync(new URL(`../${filename}`, import.meta.url), 'utf8'),
     { filename },
@@ -64,13 +65,27 @@ async function renderLayoutNavigation(showProductSwitcher) {
     compilerOptions: { mode: 'function' },
   })
   assert.deepEqual(errors, [])
+  const navDescriptor = parse(readFileSync(new URL(`../${navFilename}`, import.meta.url), 'utf8'), {
+    filename: navFilename,
+  }).descriptor
+  const nav = compileTemplate({
+    id: 'site-header-nav-products',
+    filename: navFilename,
+    source: navDescriptor.template.content,
+    compilerOptions: { mode: 'function' },
+  })
+  assert.deepEqual(nav.errors, [])
 
   const app = Vue.createSSRApp({
     setup: () => ({
       open: true,
-      globalNav: [],
+      globalNav: [
+        { text: '首页', link: '/' },
+        { text: '指南', link: '/guide/quickstart' },
+        { text: '组件', link: '/components/button' },
+        { text: '解决方案', link: '/solutions/' },
+      ],
       categories: [],
-      isCommunityHome: !showProductSwitcher,
       logo: '/logo-light.png',
       site: { title: '环信开发者社区文档站' },
       toggleMenu() {},
@@ -81,28 +96,44 @@ async function renderLayoutNavigation(showProductSwitcher) {
   app.component('UiKitDocsSwitcher', {
     render: () => Vue.h('button', { class: 'product-switcher-stub' }, '产品切换'),
   })
+  app.component('SiteHeaderNav', {
+    props: ['items', 'variant'],
+    setup: props => ({
+      items: props.items,
+      variant: props.variant || 'desktop',
+      openIndex: null,
+      isItemActive: () => false,
+      toggleGroup() {},
+      setGroupOpen() {},
+      emit() {},
+    }),
+    render: new Function('Vue', nav.code)(Vue),
+  })
   app.component('DocsRepoLinks', {
     render: () => Vue.h('a', { class: 'repo-links-stub' }, 'GitHub'),
   })
-  for (const name of ['SiteHeaderNav', 'VPNavBarSearch', 'SiteColorModeButton', 'SiteHeaderToggle', 'DocsSectionNav', 'AppTooltip']) {
+  for (const name of ['VPNavBarSearch', 'SiteColorModeButton', 'SiteHeaderToggle', 'DocsSectionNav', 'AppTooltip']) {
     app.component(name, { render: () => Vue.h('div') })
   }
   return renderToString(app)
 }
 
-test('community home omits both product switchers without removing them from documentation pages', async () => {
-  const homeHtml = await renderLayoutNavigation(false)
-  const docsHtml = await renderLayoutNavigation(true)
+test('desktop and mobile product switchers follow the home link in the shared global navigation', async () => {
+  const html = await renderLayoutNavigation()
 
-  assert.equal(homeHtml.match(/class="product-switcher-stub"/g)?.length ?? 0, 0)
-  assert.equal(docsHtml.match(/class="product-switcher-stub"/g)?.length ?? 0, 2)
+  assert.equal(html.match(/class="product-switcher-stub"/g)?.length ?? 0, 2)
+  assert.equal(html.match(/<button class="product-switcher-stub"/g)?.length ?? 0, 2)
+  for (const home of html.matchAll(/>首页<\/a>/g)) {
+    const following = html.slice(home.index)
+    assert.ok(following.indexOf('product-switcher-stub') < following.indexOf('>指南</a>'))
+  }
+  const brand = html.slice(html.indexOf('site-header__brand'), html.indexOf('site-header__center'))
+  assert.doesNotMatch(brand, /product-switcher-stub/)
 })
 
-test('repository links appear in desktop and mobile navigation on home and documentation pages', async () => {
-  for (const showProductSwitcher of [false, true]) {
-    const html = await renderLayoutNavigation(showProductSwitcher)
-    assert.equal(html.match(/class="repo-links-stub"/g)?.length, 2)
-  }
+test('repository links appear in both desktop and mobile navigation', async () => {
+  const html = await renderLayoutNavigation()
+  assert.equal(html.match(/class="repo-links-stub"/g)?.length, 2)
 })
 
 test('product switcher renders an accessible disclosure with styled navigation options', async () => {
@@ -136,4 +167,5 @@ test('compiled styles keep the custom product dropdown usable in the mobile menu
   assert.deepEqual(errors, [])
   assert.match(code, /\.site-header__body \.uikit-docs-switcher\s*\{[^}]*display:\s*block/)
   assert.match(code, /\.site-header__body \.uikit-docs-switcher__trigger\s*\{[^}]*min-height:\s*48px/)
+  assert.match(code, /\.site-header__body \.uikit-docs-switcher__popover\s*\{[^}]*min-width:\s*0/)
 })

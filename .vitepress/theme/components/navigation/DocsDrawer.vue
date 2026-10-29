@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { inBrowser, useRoute } from 'vitepress'
-import { activeDrawers, applyDrawerPageState } from '../../docs-drawer'
+import { activeDrawers, applyDrawerPageState, shouldFinishDrawerClose } from '../../docs-drawer'
 
 const props = defineProps<{
   open: boolean
@@ -9,7 +9,7 @@ const props = defineProps<{
   title: string
 }>()
 
-const emit = defineEmits<{ 'update:open': [open: boolean] }>()
+const emit = defineEmits<{ 'update:open': [open: boolean], closed: [] }>()
 const route = useRoute()
 const rendered = ref(false)
 const drawer = ref<HTMLElement>()
@@ -17,6 +17,7 @@ const scroller = ref<HTMLElement>()
 const sheet = ref<HTMLElement>()
 let observer: IntersectionObserver | undefined
 let triggerElement: HTMLElement | null = null
+let closeTimer: ReturnType<typeof setTimeout> | undefined
 let phase: 'opening' | 'open' | 'closing' = 'closing'
 let operation = 0
 
@@ -42,6 +43,7 @@ function closedPosition() {
 
 async function openDrawer() {
   const current = ++operation
+  if (closeTimer) clearTimeout(closeTimer)
   rendered.value = true
   phase = 'opening'
   triggerElement = document.activeElement as HTMLElement | null
@@ -53,6 +55,7 @@ async function openDrawer() {
   else element.classList.add('is-fallback-open')
   activeDrawers.add(element)
   syncPageState()
+  ensureObserver()
 
   scroller.value.scrollTo({ left: closedPosition(), behavior: 'instant' as ScrollBehavior })
   await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
@@ -62,6 +65,8 @@ async function openDrawer() {
 
 function finishClose() {
   if (!rendered.value) return
+  if (closeTimer) clearTimeout(closeTimer)
+  closeTimer = undefined
   phase = 'closing'
   const element = drawer.value
   if (element) {
@@ -69,10 +74,13 @@ function finishClose() {
     element.classList.remove('is-fallback-open')
     activeDrawers.delete(element)
   }
+  observer?.disconnect()
+  observer = undefined
   rendered.value = false
   syncPageState()
   if (props.open) emit('update:open', false)
   if (activeDrawers.size === 0) triggerElement?.focus()
+  emit('closed')
 }
 
 function closeDrawer() {
@@ -84,6 +92,7 @@ function closeDrawer() {
     return
   }
   scroller.value.scrollTo({ left: closedPosition(), behavior: 'auto' })
+  closeTimer = setTimeout(finishClose, 300)
 }
 
 function requestClose() {
@@ -110,6 +119,22 @@ function onScroll() {
   drawer.value?.style.setProperty('--drawer-backdrop', String(Math.max(0, Math.min(1, ratio))))
 }
 
+function ensureObserver() {
+  if (observer || !scroller.value || !sheet.value) return
+  const threshold = 1 / window.innerWidth
+  observer = new IntersectionObserver(entries => {
+    const entry = entries.at(-1)
+    if (!entry) return
+    if (entry.intersectionRatio >= 0.98 && phase !== 'closing') {
+      phase = 'open'
+      sheet.value?.focus()
+    }
+    if (shouldFinishDrawerClose(phase, entry.intersectionRatio, threshold, props.open))
+      finishClose()
+  }, { root: scroller.value, threshold: [threshold, 1] })
+  observer.observe(sheet.value)
+}
+
 watch(() => props.open, open => {
   if (open) void openDrawer()
   else closeDrawer()
@@ -119,25 +144,13 @@ watch(() => route.path, () => {
   if (props.open) emit('update:open', false)
 })
 
-onMounted(async () => {
+onMounted(() => {
   document.addEventListener('keydown', onKeydown)
-  await nextTick()
-  if (!drawer.value || !sheet.value) return
-  const threshold = 1 / window.innerWidth
-  observer = new IntersectionObserver(entries => {
-    const entry = entries.at(-1)
-    if (!entry) return
-    if (entry.intersectionRatio === 1 && phase !== 'closing') {
-      phase = 'open'
-      sheet.value?.focus()
-    }
-    if (entry.intersectionRatio < threshold && phase !== 'opening') finishClose()
-  }, { root: drawer.value, threshold: [threshold, 1] })
-  observer.observe(sheet.value)
 })
 
 onBeforeUnmount(() => {
   ++operation
+  if (closeTimer) clearTimeout(closeTimer)
   observer?.disconnect()
   document.removeEventListener('keydown', onKeydown)
   if (drawer.value) activeDrawers.delete(drawer.value)

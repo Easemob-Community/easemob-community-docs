@@ -130,38 +130,33 @@ onBeforeUnmount(() => {
   position: relative;
   display: inline-flex;
   align-items: center;
-  margin-left: 16px;
 }
 
 .uikit-docs-switcher__trigger {
   display: inline-flex;
+  gap: 6px;
   align-items: center;
   justify-content: space-between;
-  gap: var(--doc-space-2);
   min-height: 36px;
-  padding: 4px 10px 4px 12px;
-  border: 1px solid var(--vp-c-divider);
+  padding: 6px 12px;
+  border: 0;
   border-radius: var(--doc-radius-md);
-  background-color: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-  font-size: 0.8125rem;
+  background-color: transparent;
+  color: var(--vp-c-text-2);
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   transition:
-    border-color var(--doc-motion-base) var(--doc-motion-ease-standard),
-    background-color var(--doc-motion-base) var(--doc-motion-ease-standard),
-    box-shadow var(--doc-motion-base) var(--doc-motion-ease-standard);
+    color var(--doc-motion-fast) var(--doc-motion-ease-standard),
+    background-color var(--doc-motion-fast) var(--doc-motion-ease-standard);
 }
 
 .uikit-docs-switcher__trigger:hover,
 .uikit-docs-switcher__trigger.open {
-  border-color: var(--vp-c-brand-1);
-  background-color: var(--vp-c-bg-soft);
-}
-
-.uikit-docs-switcher__trigger.open {
-  box-shadow: 0 0 0 3px var(--vp-c-brand-soft);
+  background-color: var(--doc-nav-hover-bg);
+  color: var(--doc-nav-active-text);
 }
 
 .uikit-docs-switcher__trigger:focus-visible,
@@ -317,6 +312,7 @@ onBeforeUnmount(() => {
   :global(.site-header__body .uikit-docs-switcher__popover) {
     position: static;
     width: 100%;
+    min-width: 0;
     margin-top: var(--doc-space-2);
     box-shadow: var(--doc-shadow-sm);
   }

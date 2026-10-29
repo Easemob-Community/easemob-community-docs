@@ -57,7 +57,6 @@ test('site header composes left, center and right regions with mobile categories
       open: true,
       globalNav: [],
       categories: [{ label: '指南' }],
-      isCommunityHome: false,
       logo: '/logo-light.png',
       site: { title: '环信开发者社区文档站' },
       toggleMenu() {},
@@ -66,7 +65,9 @@ test('site header composes left, center and right regions with mobile categories
     render: new Function('Vue', code)(Vue),
   })
   app.component('UiKitDocsSwitcher', { render: () => Vue.h('div', { 'data-product': '' }) })
-  app.component('SiteHeaderNav', { render: () => Vue.h('nav', { 'data-global-nav': '' }) })
+  app.component('SiteHeaderNav', {
+    setup: (_, { slots }) => () => Vue.h('nav', { 'data-global-nav': '' }, slots['after-leading']?.()),
+  })
   app.component('VPNavBarSearch', { render: () => Vue.h('div', { 'data-search': '' }) })
   app.component('SiteColorModeButton', { render: () => Vue.h('button', { 'data-color-mode': '' }) })
   app.component('DocsRepoLinks', { render: () => Vue.h('div', { 'data-repo': '' }) })

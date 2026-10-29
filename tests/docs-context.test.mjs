@@ -28,6 +28,7 @@ test('docs context resolves the current section without producing one for home p
   assert.deepEqual(getDocsSection('components/button.md'), { label: '组件', link: '/components/button' })
   assert.deepEqual(getDocsSection('uniapp/guide/components-basic.md'), { label: '组件参考', link: '/uniapp/guide/components' })
   assert.deepEqual(getDocsSection('uniapp/guide/api-types.md'), { label: 'API 与配置', link: '/uniapp/guide/api-kit' })
+  assert.deepEqual(getDocsSection('uniapp/guide/screenshots.md'), { label: '界面参考', link: '/uniapp/guide/screenshots' })
   assert.equal(getDocsSection('index.md'), undefined)
   assert.equal(getDocsSection('uniapp/index.md'), undefined)
 })
@@ -38,7 +39,7 @@ test('docs section navigation shares ordered categories across products', async 
   assert.deepEqual(getDocsSectionNav('guide/quickstart.md').map(item => item.label), ['指南', '组件'])
   assert.deepEqual(
     getDocsSectionNav('uniapp/guide/components-basic.md').map(item => item.label),
-    ['开始', '页面指南', '组件参考', 'API 与配置', '设计与运行', '进阶接入', '示例与版本'],
+    ['开始', '页面指南', '组件参考', 'API 与配置', '设计与运行', '进阶接入', '示例与版本', '界面参考'],
   )
   assert.deepEqual(
     getDocsSectionNav('solutions/customer-service/index.md').map(item => item.label),

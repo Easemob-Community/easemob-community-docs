@@ -48,6 +48,14 @@ test('overlapping drawers keep the page locked until the last one closes', async
   assert.equal(body.style.overflow, '')
 })
 
+test('close requests finish even when the opening animation has not settled', async () => {
+  const { shouldFinishDrawerClose } = await loadDrawerState()
+  assert.equal(shouldFinishDrawerClose('opening', 0, 0.01, false), true)
+  assert.equal(shouldFinishDrawerClose('opening', 0, 0.01, true), false)
+  assert.equal(shouldFinishDrawerClose('open', 0, 0.01, true), true)
+  assert.equal(shouldFinishDrawerClose('closing', 0, 0.01, true), true)
+})
+
 test('drawer renders a named modal sheet on the requested side', async () => {
   const filename = '.vitepress/theme/components/navigation/DocsDrawer.vue'
   const code = await compile(filename, 'docs-drawer')
@@ -79,6 +87,7 @@ test('local nav exposes independent menu and toc controls only when content exis
         openToc() {},
         closeMenu() {},
         closeToc() {},
+        onTocClosed() {},
       }),
       render: new Function('Vue', code)(Vue),
     })

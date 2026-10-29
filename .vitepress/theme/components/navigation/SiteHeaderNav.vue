@@ -58,55 +58,58 @@ onBeforeUnmount(() => {
 <template>
   <nav ref="root" class="site-header-nav" :class="`site-header-nav--${variant}`" aria-label="全站导航">
     <ul class="site-header-nav__list">
-      <li
-        v-for="(item, index) in items"
-        :key="item.text"
-        class="site-header-nav__item"
-        @pointerenter="variant === 'desktop' && 'items' in item && setGroupOpen(index, true)"
-        @pointerleave="variant === 'desktop' && 'items' in item && setGroupOpen(index, false)"
-      >
-        <a
-          v-if="'link' in item"
-          class="site-header-nav__link"
-          :class="{ 'is-active': isItemActive(item) }"
-          :href="item.link"
-          :target="item.target"
-          :rel="item.rel"
-          :aria-current="isItemActive(item) ? 'page' : undefined"
-          @click="emit('navigate')"
-        >{{ item.text }}</a>
-        <template v-else>
-          <button
-            type="button"
-            class="site-header-nav__link site-header-nav__trigger"
+      <template v-for="(item, index) in items" :key="item.text">
+        <li
+          class="site-header-nav__item"
+          @pointerenter="variant === 'desktop' && 'items' in item && setGroupOpen(index, true)"
+          @pointerleave="variant === 'desktop' && 'items' in item && setGroupOpen(index, false)"
+        >
+          <a
+            v-if="'link' in item"
+            class="site-header-nav__link"
             :class="{ 'is-active': isItemActive(item) }"
-            :aria-expanded="openIndex === index"
-            :aria-controls="`${variant}-nav-group-${index}`"
-            @click="toggleGroup(index)"
-          >
-            <span>{{ item.text }}</span>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
-          </button>
-          <ul
-            v-show="openIndex === index"
-            :id="`${variant}-nav-group-${index}`"
-            class="site-header-nav__dropdown"
-          >
-            <li v-for="child in item.items" :key="child.text">
-              <a
-                v-if="'link' in child"
-                class="site-header-nav__dropdown-link"
-                :class="{ 'is-active': isItemActive(child) }"
-                :href="child.link"
-                :target="child.target"
-                :rel="child.rel"
-                :aria-current="isItemActive(child) ? 'page' : undefined"
-                @click="emit('navigate')"
-              >{{ child.text }}</a>
-            </li>
-          </ul>
-        </template>
-      </li>
+            :href="item.link"
+            :target="item.target"
+            :rel="item.rel"
+            :aria-current="isItemActive(item) ? 'page' : undefined"
+            @click="emit('navigate')"
+          >{{ item.text }}</a>
+          <template v-else>
+            <button
+              type="button"
+              class="site-header-nav__link site-header-nav__trigger"
+              :class="{ 'is-active': isItemActive(item) }"
+              :aria-expanded="openIndex === index"
+              :aria-controls="`${variant}-nav-group-${index}`"
+              @click="toggleGroup(index)"
+            >
+              <span>{{ item.text }}</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </button>
+            <ul
+              v-show="openIndex === index"
+              :id="`${variant}-nav-group-${index}`"
+              class="site-header-nav__dropdown"
+            >
+              <li v-for="child in item.items" :key="child.text">
+                <a
+                  v-if="'link' in child"
+                  class="site-header-nav__dropdown-link"
+                  :class="{ 'is-active': isItemActive(child) }"
+                  :href="child.link"
+                  :target="child.target"
+                  :rel="child.rel"
+                  :aria-current="isItemActive(child) ? 'page' : undefined"
+                  @click="emit('navigate')"
+                >{{ child.text }}</a>
+              </li>
+            </ul>
+          </template>
+        </li>
+        <li v-if="index === 0" class="site-header-nav__item site-header-nav__after-leading">
+          <slot name="after-leading" />
+        </li>
+      </template>
     </ul>
   </nav>
 </template>

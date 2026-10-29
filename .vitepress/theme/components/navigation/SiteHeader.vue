@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { inBrowser, useData, useRoute } from 'vitepress'
 import { VPNavBarSearch } from 'vitepress/theme'
-import { useScrollLock } from '@vueuse/core'
+import { useMediaQuery, useScrollLock } from '@vueuse/core'
 import UiKitDocsSwitcher from '../UiKitDocsSwitcher.vue'
 import DocsRepoLinks from '../DocsRepoLinks.vue'
 import DocsSectionNav from '../DocsSectionNav.vue'
@@ -18,7 +18,7 @@ const { globalNav, categories } = useDocsNavigation()
 const open = ref(false)
 const toggleButton = ref<InstanceType<typeof SiteHeaderToggle>>()
 const isLocked = useScrollLock(inBrowser ? document.body : null)
-const isCommunityHome = computed(() => page.value.relativePath === 'index.md')
+const isMobileViewport = useMediaQuery('(max-width: 1023px)')
 const logo = computed(() => {
   const source = theme.value.logo
   if (!source) return ''
@@ -32,6 +32,10 @@ watch(open, value => {
 
 watch(() => route.path, () => {
   open.value = false
+})
+
+watch(isMobileViewport, mobile => {
+  if (!mobile) closeMenu()
 })
 
 function toggleMenu() {
@@ -62,10 +66,11 @@ function onBodyClick(event: MouseEvent) {
             <img v-if="logo" :src="logo" alt="">
             <span class="site-header__title">{{ site.title }}</span>
           </a>
-          <UiKitDocsSwitcher v-if="!isCommunityHome" />
         </div>
         <div class="site-header__center">
-          <SiteHeaderNav :items="globalNav" variant="desktop" @navigate="closeMenu" />
+          <SiteHeaderNav :items="globalNav" variant="desktop" @navigate="closeMenu">
+            <template #after-leading><UiKitDocsSwitcher /></template>
+          </SiteHeaderNav>
         </div>
         <div class="site-header__right">
           <AppTooltip text="搜索文档" :kbds="['meta', 'K']">
@@ -80,8 +85,9 @@ function onBodyClick(event: MouseEvent) {
     <DocsSectionNav v-if="categories.length" variant="desktop" />
     <Transition name="site-header-body">
       <div v-if="open" class="site-header__body" @click="onBodyClick">
-        <UiKitDocsSwitcher v-if="!isCommunityHome" />
-        <SiteHeaderNav :items="globalNav" variant="mobile" @navigate="closeMenu" />
+        <SiteHeaderNav :items="globalNav" variant="mobile" @navigate="closeMenu">
+          <template #after-leading><UiKitDocsSwitcher /></template>
+        </SiteHeaderNav>
         <DocsSectionNav v-if="categories.length" variant="mobile" />
         <DocsRepoLinks variant="header" />
       </div>

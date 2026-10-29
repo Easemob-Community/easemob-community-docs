@@ -11,7 +11,7 @@ withDefaults(defineProps<{
   drawer: false,
 })
 
-const emit = defineEmits<{ navigate: [] }>()
+const emit = defineEmits<{ navigate: [link: string] }>()
 const { theme } = useData()
 const container = ref<HTMLElement>()
 const titleId = useId()
@@ -24,9 +24,11 @@ const title = computed(() => {
 })
 
 function onNavigate(link: string) {
-  const id = decodeURIComponent(link.slice(1))
-  document.getElementById(id)?.focus({ preventScroll: true })
-  emit('navigate')
+  if (!drawer) {
+    const id = decodeURIComponent(link.slice(1))
+    document.getElementById(id)?.focus({ preventScroll: true })
+  }
+  emit('navigate', link)
 }
 </script>
 

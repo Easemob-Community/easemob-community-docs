@@ -18,7 +18,6 @@ function assertFile(relativePath) {
 }
 
 const tokensFile = '.vitepress/theme/styles/tokens.css'
-const navigationFile = '.vitepress/theme/styles/navigation.css'
 const styleFile = '.vitepress/theme/style.css'
 
 function assertDeclarations(source, declarations, context) {
@@ -141,46 +140,25 @@ test('the content layer owns table scrolling, native table layout and readable c
   assert.match(content, /\.vp-doc\s+a\s*\{[^}]*color:\s*var\(--doc-link-text\)/s)
 })
 
-test('the sidebar ships explicit group, hover, active, focus and mobile target rules', () => {
-  const navigation = assertFile(navigationFile)
+test('the custom sidebar ships explicit group, active, focus and mobile target rules', () => {
+  const navigation = assertFile('.vitepress/theme/styles/navigation-sidebar.css')
 
-  assert.match(navigation, /\.VPSidebar\s+\.VPSidebarItem/)
-  assert.match(navigation, /\.VPSidebarItem\.level-0/)
-  assert.match(navigation, /\.VPSidebarItem\.level-1/)
-  assert.match(navigation, /\.VPSidebarItem\.level-2/)
-  assert.match(navigation, /\.VPSidebarItem[^{]*>\s*\.item/)
-  assert.match(navigation, /\.VPSidebarItem[^{]*\.link/)
-  assert.match(navigation, /\.VPSidebarItem[^{]*\.text/)
-  assert.match(navigation, /\.VPSidebarItem[^{]*\.items/)
-  assert.match(navigation, /\.VPSidebarItem[^{]*\.caret/)
-  assert.match(navigation, /\.VPSidebarItem[^{]*\.collapsed/)
-  assert.match(navigation, /\.VPSidebarItem[^{]*\.is-active/)
-
-  // hover 使用中性软底
-  assert.match(
-    navigation,
-    /\.VPSidebarItem\.is-link\s*>\s*\.item\s*>\s*\.link:hover[^{]*\{[^}]*background-color:\s*var\(--doc-nav-hover-bg\)/s,
-  )
-  // active 同时使用品牌软底、高对比 active 文字与 600 字重，不只依赖颜色
-  assert.match(navigation, /\.VPSidebarItem\.is-active[^{]*\{[^}]*background-color:\s*var\(--doc-nav-active-bg\)/s)
-  assert.match(navigation, /\.VPSidebarItem\.is-active[^{]*\{[^}]*font-weight:\s*600/s)
-  assert.match(navigation, /\.VPSidebarItem\.is-active[^{]*\{[^}]*color:\s*var\(--doc-nav-active-text\)/s)
-  // 键盘焦点必须是可见的 2px 品牌色轮廓
+  assert.match(navigation, /\.docs-navigation-tree--depth-0/)
+  assert.match(navigation, /\.docs-navigation-tree__link/)
+  assert.match(navigation, /\.docs-navigation-tree__group/)
+  assert.match(navigation, /\.docs-navigation-tree__children/)
+  assert.match(navigation, /\.docs-navigation-tree__caret/)
+  assert.match(navigation, /\.docs-navigation-tree__item\.is-collapsed/)
+  assert.match(navigation, /\.docs-navigation-tree__link\.is-active/)
+  assert.match(navigation, /\.docs-navigation-tree__link:hover[^{]*\{[^}]*color:\s*var\(--doc-nav-active-text\)/s)
+  assert.match(navigation, /\.docs-navigation-tree__link\.is-active[^{]*\{[^}]*font-weight:\s*600/s)
   assert.match(navigation, /:focus-visible[^{]*\{[^}]*outline:\s*2px solid var\(--vp-c-brand-1\)/s)
-  assert.match(navigation, /outline-offset:\s*2px|outline-offset:\s*3px/)
-  // 相邻条目之间必须有明确间隙，避免胶囊粘连
-  assert.match(
-    navigation,
-    /\.VPSidebarItem[^{]*\+\s*\.VPSidebarItem[^{]*\{[^}]*margin-top:\s*var\(--doc-space-1\)/s,
-  )
-  // caret 只做短旋转
-  assert.match(navigation, /\.caret-icon[^{]*\{[^}]*transition:\s*transform\s+var\(--doc-motion-fast\)/s)
-  // 移动端热区至少 44px
-  assert.match(navigation, /@media\s*\(max-width:\s*767px\)\s*\{[\s\S]*\.VPSidebarItem[^{]*\.link[^{]*\{[^}]*min-height:\s*44px/s)
-  assert.match(navigation, /@media\s*\(max-width:\s*767px\)\s*\{[\s\S]*\.caret[^{]*\{[^}]*width:\s*44px/s)
-  assert.match(navigation, /@media\s*\(max-width:\s*767px\)\s*\{[\s\S]*\.caret[^{]*\{[^}]*height:\s*44px/s)
-  // 侧栏动效必须有 reduced-motion 降级
-  assert.match(navigation, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*\.VPSidebarItem/s)
+  assert.match(navigation, /outline-offset:\s*2px/)
+  assert.match(navigation, /\.docs-navigation-tree__chevron[^{]*\{[^}]*transition:\s*transform\s+var\(--doc-motion-fast\)/s)
+  assert.match(navigation, /@media\s*\(max-width:\s*1023px\)\s*\{[\s\S]*\.docs-navigation-tree__link[^{]*\{[^}]*min-height:\s*44px/s)
+  assert.match(navigation, /@media\s*\(max-width:\s*1023px\)\s*\{[\s\S]*\.docs-navigation-tree__caret[^{]*\{[^}]*width:\s*44px/s)
+  assert.match(navigation, /@media\s*\(max-width:\s*1023px\)\s*\{[\s\S]*\.docs-navigation-tree__caret[^{]*\{[^}]*height:\s*44px/s)
+  assert.match(navigation, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*\.docs-navigation-tree__link/s)
 })
 
 const indexFile = '.vitepress/theme/index.ts'
@@ -230,11 +208,16 @@ test('document navigation stays direct and preserves route analytics', () => {
 test('every new animation has its own reduced-motion fallback', () => {
   const switcher = assertFile(switcherFile)
   const changelog = assertFile(changelogFile)
-  const navigation = assertFile(navigationFile)
+  const navigationStyles = [
+    '.vitepress/theme/styles/navigation-sidebar.css',
+    '.vitepress/theme/styles/navigation-toc.css',
+    '.vitepress/theme/styles/navigation-drawer.css',
+  ].map(assertFile)
 
   assert.match(switcher, /@media\s*\(prefers-reduced-motion:\s*reduce\)/)
   assert.match(changelog, /@media\s*\(prefers-reduced-motion:\s*reduce\)/)
-  assert.match(navigation, /@media\s*\(prefers-reduced-motion:\s*reduce\)/)
+  for (const navigation of navigationStyles)
+    assert.match(navigation, /@media\s*\(prefers-reduced-motion:\s*reduce\)/)
   // 侧栏折叠动画消费统一 motion token
   assert.match(switcher, /var\(--doc-motion-(fast|base)\)/)
   assert.match(changelog, /var\(--doc-motion-(fast|base)\)/)

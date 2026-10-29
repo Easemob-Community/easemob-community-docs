@@ -19,6 +19,20 @@ const productManifests = {
 // 站壳本地持有的 manifest（相对本仓库根目录）；entry 可分别声明远程或门户本地内容源
 const localManifests = {
   solutions: 'solutions.manifest.mjs',
+  portal: 'portal.manifest.mjs',
+}
+const productEntryDestinations = {
+  vue: { 'index.md': 'vue/index.md' },
+}
+
+export function withEntryDestinations(manifest, destinations = {}) {
+  return {
+    ...manifest,
+    entries: manifest.entries.map(entry => ({
+      ...entry,
+      to: destinations[entry.to] || entry.to,
+    })),
+  }
 }
 
 function assertInside(root, target, message) {
@@ -115,6 +129,12 @@ export function syncProduct({ sourceRoot, manifest, outDir, localRoot }) {
     }
     else {
       cpSync(source, destination, { recursive: true, force: true })
+      if (manifest.product === 'uniapp' && entry.to === 'uniapp/guide/assets') {
+        const publicDestination = resolve(outDir, 'public', entry.to)
+        assertInside(outDir, publicDestination, 'Manifest destination points outside the content root')
+        mkdirSync(dirname(publicDestination), { recursive: true })
+        cpSync(source, publicDestination, { recursive: true, force: true })
+      }
     }
   }
 }
@@ -156,7 +176,15 @@ export async function syncAll({ generate = false, cwd = projectRoot } = {}) {
   const products = []
   for (const [product, manifestPath] of Object.entries(productManifests)) {
     const manifest = await loadManifest(roots[product], manifestPath)
-    products.push({ sourceRoot: roots[product], manifest })
+    const routedManifest = withEntryDestinations(manifest, productEntryDestinations[product])
+    if (product === 'vue') {
+      routedManifest.markdownReplacements = {
+        ...routedManifest.markdownReplacements,
+        './guide/quickstart': '/guide/quickstart',
+        './components/button': '/components/button',
+      }
+    }
+    products.push({ sourceRoot: roots[product], manifest: routedManifest })
   }
   for (const [product, manifestPath] of Object.entries(localManifests)) {
     const manifest = await importManifest(resolve(projectRoot, manifestPath))

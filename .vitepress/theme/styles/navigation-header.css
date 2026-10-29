@@ -1,0 +1,43 @@
+.site-header .VPNavBarSearch {
+  display: flex;
+  align-items: center;
+}
+
+.site-header .DocSearch-Button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--doc-radius-md);
+  background: transparent;
+  color: var(--vp-c-text-1);
+}
+
+.site-header .DocSearch-Button:hover {
+  background: var(--doc-nav-hover-bg);
+}
+
+.site-header .DocSearch-Button:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.site-header .DocSearch-Button-Container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.site-header .DocSearch-Button-Placeholder,
+.site-header .DocSearch-Button-Keys {
+  display: none;
+}
+
+.site-header .DocSearch-Search-Icon {
+  width: 20px;
+  height: 20px;
+}

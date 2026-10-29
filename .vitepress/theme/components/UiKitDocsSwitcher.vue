@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { useData, useRouter } from 'vitepress'
+import AppIcon from './AppIcon.vue'
 import { getProductKey, productOptions } from '../docs-context'
 
 const router = useRouter()
@@ -23,6 +24,16 @@ function toggle() {
 
 function close() {
   open.value = false
+}
+
+function openOnHover() {
+  if (matchMedia('(min-width: 1024px)').matches)
+    open.value = true
+}
+
+function closeOnHover() {
+  if (matchMedia('(min-width: 1024px)').matches)
+    close()
 }
 
 function closeAndFocus() {
@@ -57,7 +68,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="uikit-docs-switcher">
+  <div
+    ref="root"
+    class="uikit-docs-switcher"
+    @pointerenter="openOnHover"
+    @pointerleave="closeOnHover"
+    @mouseenter="openOnHover"
+    @mouseleave="closeOnHover"
+    @focusin="openOnHover"
+  >
     <button
       ref="trigger"
       type="button"
@@ -76,7 +95,6 @@ onBeforeUnmount(() => {
 
     <Transition name="uikit-docs-dropdown">
       <div v-if="open" class="uikit-docs-switcher__popover">
-        <p class="uikit-docs-switcher__title">选择产品文档</p>
         <ul :id="dropdownId" class="uikit-docs-switcher__options">
           <li v-for="opt in options" :key="opt.key">
             <a
@@ -86,7 +104,11 @@ onBeforeUnmount(() => {
               :aria-current="currentKey === opt.key ? 'page' : undefined"
               @click.prevent="switchTo(opt.link)"
             >
-              <span>{{ opt.label }}</span>
+              <span class="uikit-docs-switcher__icon"><AppIcon :name="opt.icon" /></span>
+              <span class="uikit-docs-switcher__copy">
+                <span class="uikit-docs-switcher__label">{{ opt.label }}</span>
+                <span class="uikit-docs-switcher__description">{{ opt.description }}</span>
+              </span>
               <svg
                 v-if="currentKey === opt.key"
                 class="uikit-docs-switcher__check"
@@ -169,22 +191,14 @@ onBeforeUnmount(() => {
   top: calc(100% + 8px);
   left: 0;
   z-index: 30;
-  min-width: 208px;
-  padding: var(--doc-space-1);
+  min-width: 360px;
+  max-width: calc(100vw - 32px);
+  padding: var(--doc-space-2);
   border: 1px solid var(--vp-c-divider);
   border-radius: var(--doc-radius-lg);
   background-color: var(--vp-c-bg);
   box-shadow: var(--doc-shadow-lg);
   transform-origin: top left;
-}
-
-.uikit-docs-switcher__title {
-  margin: 0;
-  padding: 6px 10px 7px;
-  color: var(--vp-c-text-2);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  line-height: 1.4;
 }
 
 .uikit-docs-switcher__options {
@@ -195,16 +209,15 @@ onBeforeUnmount(() => {
 
 .uikit-docs-switcher__option {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--doc-space-4);
-  min-height: 40px;
-  padding: var(--doc-space-2) 10px;
+  gap: var(--doc-space-3);
+  align-items: flex-start;
+  min-height: 56px;
+  padding: 10px;
   border-radius: var(--doc-radius-md);
   color: var(--vp-c-text-1);
   font-size: 0.8125rem;
   text-decoration: none;
-  transition: background-color var(--doc-motion-fast) var(--doc-motion-ease-standard);
+  transition: color var(--doc-motion-fast), background-color var(--doc-motion-fast) var(--doc-motion-ease-standard);
 }
 
 .uikit-docs-switcher__option:hover {
@@ -212,8 +225,42 @@ onBeforeUnmount(() => {
 }
 
 .uikit-docs-switcher__option.active {
-  background-color: var(--vp-c-brand-soft);
-  font-weight: 600;
+  color: var(--doc-nav-active-text);
+}
+
+.uikit-docs-switcher__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--vp-c-text-2);
+}
+
+.uikit-docs-switcher__icon .app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.uikit-docs-switcher__copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.uikit-docs-switcher__label {
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.uikit-docs-switcher__description {
+  color: var(--vp-c-text-2);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.5;
 }
 
 .uikit-docs-switcher__check {
@@ -250,38 +297,31 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (min-width: 768px) and (max-width: 959px) {
-  /* 该区间顶栏仍显示产品下拉，导航抽屉里不再重复一份 */
-  :global(.VPNavScreen .uikit-docs-switcher) {
-    display: none;
-  }
-}
-
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .uikit-docs-switcher {
     display: none;
   }
 
-  :global(.VPNavScreen .uikit-docs-switcher) {
+  :global(.site-header__body .uikit-docs-switcher) {
     display: block;
     width: 100%;
     margin: 0 0 16px;
   }
 
-  :global(.VPNavScreen .uikit-docs-switcher__trigger) {
+  :global(.site-header__body .uikit-docs-switcher__trigger) {
     width: 100%;
     min-height: 48px;
     font-size: 0.875rem;
   }
 
-  :global(.VPNavScreen .uikit-docs-switcher__popover) {
+  :global(.site-header__body .uikit-docs-switcher__popover) {
     position: static;
     width: 100%;
     margin-top: var(--doc-space-2);
     box-shadow: var(--doc-shadow-sm);
   }
 
-  :global(.VPNavScreen .uikit-docs-switcher__option) {
+  :global(.site-header__body .uikit-docs-switcher__option) {
     min-height: 44px;
     font-size: 0.875rem;
   }

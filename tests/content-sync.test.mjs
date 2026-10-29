@@ -9,6 +9,7 @@ import {
   loadManifest,
   resolveSourceRoots,
   syncProduct,
+  withEntryDestinations,
 } from '../scripts/sync-content.mjs'
 
 function fixture(t) {
@@ -85,6 +86,23 @@ test('product sync copies only declared content and validates version files', t 
   assert.equal(readFileSync(join(outDir, 'uniapp/guide/index.md'), 'utf8'), 'public guide')
   assert.throws(() => readFileSync(join(outDir, 'docs/STATUS.md')), /ENOENT/)
   assert.throws(() => readFileSync(join(outDir, 'uniapp/STATUS.md')), /ENOENT/)
+})
+
+test('product sync publishes uniApp component image assets to the public directory', t => {
+  const root = fixture(t)
+  const outDir = join(root, 'out')
+  mkdirSync(join(root, 'docs/assets/shots/android'), { recursive: true })
+  writeFileSync(join(root, 'docs/assets/shots/android/phone.webp'), 'image')
+  writeFileSync(join(root, 'package.json'), '{"version":"1.0.0"}')
+
+  syncProduct({
+    sourceRoot: root,
+    manifest: manifest([{ from: 'docs/assets', to: 'uniapp/guide/assets' }]),
+    outDir,
+  })
+
+  assert.equal(readFileSync(join(outDir, 'uniapp/guide/assets/shots/android/phone.webp'), 'utf8'), 'image')
+  assert.equal(readFileSync(join(outDir, 'public/uniapp/guide/assets/shots/android/phone.webp'), 'utf8'), 'image')
 })
 
 test('product sync resolves local entries from the portal root', t => {
@@ -227,6 +245,31 @@ test('manifest validation rejects a non-string prependMarkdown', () => {
   const productManifest = manifest()
   productManifest.prependMarkdown = 42
   assert.throws(() => assertSafeManifest(productManifest), /prependMarkdown must be a string/)
+})
+
+test('entry destination overrides relocate only the selected product homepage', () => {
+  const productManifest = manifest([
+    { from: 'apps/docs/index.md', to: 'index.md' },
+    { from: 'apps/docs/guide', to: 'guide' },
+  ])
+  const originalEntries = structuredClone(productManifest.entries)
+
+  const routed = withEntryDestinations(productManifest, { 'index.md': 'vue/index.md' })
+
+  assert.deepEqual(routed.entries.map(entry => entry.to), ['vue/index.md', 'guide'])
+  assert.deepEqual(productManifest.entries, originalEntries)
+  assert.notEqual(routed, productManifest)
+})
+
+test('repo portal manifest owns the local community homepage', async () => {
+  const { default: portalManifest } = await import('../portal.manifest.mjs')
+
+  assertSafeManifest(portalManifest)
+  assert.equal(portalManifest.product, 'portal')
+  assert.deepEqual(portalManifest.versionFiles, {})
+  assert.deepEqual(portalManifest.entries, [
+    { from: 'index.md', to: 'index.md', local: true },
+  ])
 })
 
 test('repo solutions manifest keeps customer service routes and declares independent local solutions', async () => {

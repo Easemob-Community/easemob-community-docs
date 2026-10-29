@@ -35,7 +35,21 @@
   --doc-radius-md: 8px;
   --doc-radius-lg: 12px;
   --doc-radius-xl: 16px;
+  --doc-radius-2xl: 24px;
   --doc-radius-pill: 999px;
+
+  /* ========== 社区门户 ========== */
+  --home-content-width: 1200px;
+  --home-section-space: clamp(5rem, 9vw, 8rem);
+  --home-card-bg: hsl(0 0% 100% / 0.72);
+  --home-card-hover: hsl(0 0% 100%);
+  --home-border: hsl(213 40% 45% / 0.14);
+  --home-grid-line: hsl(203 60% 45% / 0.045);
+  --home-glow: hsl(203 100% 60% / 0.16);
+  --home-accent-cyan: hsl(184 90% 32%);
+  --home-button-primary-text: hsl(0 0% 100%);
+  --home-button-primary-bg: hsl(203 100% 36%);
+  --home-button-primary-hover: hsl(203 100% 30%);
 
   /* ========== 动效 ========== */
   --doc-motion-fast: 140ms;
@@ -53,6 +67,14 @@
   /* hover 用中性软底；active 用品牌色派生软底。暗色在 .dark 中独立覆盖 */
   --doc-nav-hover-bg: var(--vp-c-bg-soft);
   --doc-nav-active-bg: var(--vp-c-brand-soft);
+  --doc-section-nav-height: 0px;
+  --docs-header-height: 64px;
+  --docs-category-height: 48px;
+  --docs-header-total: var(--docs-header-height);
+  --docs-layout-max-width: 1280px;
+  --docs-sidebar-width: 250px;
+  --docs-toc-width: 220px;
+  --vp-nav-height: var(--docs-header-height);
 
   /* ========== 文字对比度 ========== */
   /* 品牌蓝 hsl(203 100% 47%) 在浅色底上只有约 3.2:1，不能用于小字号文字。
@@ -85,7 +107,7 @@
   --vp-home-hero-image-filter: blur(56px);
 
   /* 文档站宽度：正文阅读列在具体布局规则中限制 */
-  --vp-layout-max-width: 1440px;
+  --vp-layout-max-width: var(--docs-layout-max-width);
 
   /* 圆角体系：VitePress 内置控件复用 md 档 */
   --vp-border-radius: var(--doc-radius-md);
@@ -103,6 +125,16 @@
   --vp-c-brand-2: hsl(203, 100%, 55%);
   --vp-c-brand-3: hsl(203, 90%, 45%);
   --vp-c-brand-soft: hsl(203, 100%, 60%, 0.2);
+
+  --home-card-bg: hsl(220 24% 11% / 0.78);
+  --home-card-hover: hsl(220 22% 14%);
+  --home-border: hsl(210 40% 80% / 0.13);
+  --home-grid-line: hsl(203 80% 70% / 0.05);
+  --home-glow: hsl(203 100% 60% / 0.2);
+  --home-accent-cyan: hsl(184 80% 60%);
+  --home-button-primary-text: hsl(220 45% 10%);
+  --home-button-primary-bg: hsl(203 100% 55%);
+  --home-button-primary-hover: hsl(203 100% 62%);
 
   /* 暗色导航底色独立覆盖：避免直接复用浅色软底导致层级发灰 */
   --doc-nav-hover-bg: hsl(220, 13%, 18%);

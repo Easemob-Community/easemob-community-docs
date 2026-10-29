@@ -26,7 +26,7 @@ async function renderBreadcrumb(breadcrumbs) {
 
 test('breadcrumb renders linked product context and the current page semantically', async () => {
   const html = await renderBreadcrumb([
-    { label: '单群聊 UIKit', link: '/' },
+    { label: '单群聊 UIKit', link: '/vue/' },
     { label: '组件', link: '/components/button' },
     { label: 'Button 按钮' },
   ])

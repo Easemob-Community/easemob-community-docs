@@ -439,6 +439,31 @@
   }
 }
 
+/* ========== 长文阅读与代码表面精修 ========== */
+.vp-doc h1 {
+  font-size: clamp(1.875rem, 3vw, 2.375rem);
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+.vp-doc h2 {
+  letter-spacing: -0.025em;
+}
+
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--home-border);
+  box-shadow: 0 8px 24px hsl(220 43% 11% / 0.04);
+}
+
+.dark .vp-doc div[class*='language-'] {
+  box-shadow: 0 10px 28px hsl(0 0% 0% / 0.18);
+}
+
+.vp-doc .doc-table-wrapper,
+.vp-doc .custom-block {
+  box-shadow: 0 1px 0 hsl(220 43% 11% / 0.02);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vp-doc a.config-ref,
   .vp-doc .copy,

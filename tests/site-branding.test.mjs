@@ -29,3 +29,25 @@ test('site branding presents the community documentation portal instead of one U
     `Copyright © 2024-${new Date().getFullYear()} Easemob Community`,
   )
 })
+
+test('edit links create the missing community homepage and edit the Vue homepage', async () => {
+  const config = await loadSiteConfig()
+  const pattern = config.themeConfig.editLink.pattern
+
+  assert.equal(
+    pattern({ relativePath: 'index.md' }),
+    'https://github.com/Easemob-Community/easemob-community-docs/new/main?filename=index.md',
+  )
+  assert.equal(
+    pattern({ relativePath: 'vue/index.md' }),
+    'https://github.com/Easemob-Community/easemob-uikit-vue/edit/main/apps/docs/index.md',
+  )
+})
+
+test('locale navigation leaves repository links to the product-aware component', async () => {
+  const config = await loadSiteConfig()
+
+  for (const locale of [config.locales.root, config.locales.uniapp]) {
+    assert.equal(locale.themeConfig.nav.some(item => item.text === 'GitHub'), false)
+  }
+})

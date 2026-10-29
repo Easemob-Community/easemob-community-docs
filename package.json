@@ -16,7 +16,9 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@vueuse/core": "^12.4.0",
     "easemob-websdk": "^5.0.0",
+    "motion-v": "^2.9.0",
     "pinia": "^2.3.1",
     "pinyin-pro": "^3.29.0",
     "vue": "^3.5.41"

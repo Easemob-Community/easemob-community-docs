@@ -18,8 +18,8 @@ const { default: uniappDocs } = await import(
 const { default: solutionsDocs } = await import(
   pathToFileURL(resolve(process.cwd(), 'solutions.manifest.mjs')).href
 )
-// 根 editLink：vue 页面沿用 vue 仓库 pattern；solutions 页面按 manifest entries
-// 映射回各自内容源的完整编辑地址，保证「在 GitHub 上编辑此页」真实可跳转。
+// 根 editLink：门户首页回到本仓库，Vue 首页还原到源仓库 apps/docs/index.md；
+// solutions 页面按 manifest entries 映射回各自内容源，保证编辑地址真实可跳转。
 // VitePress 会序列化 pattern 函数（必须自包含、不能闭包引用外部变量），
 // 因此用 new Function 生成，把 solutions 的 页面→编辑地址 映射以字面量内联进函数体，
 // 单一数据源仍是 solutions.manifest.mjs 的 entries。
@@ -35,7 +35,9 @@ const rootEditLinkPattern = new Function(
   `const map = ${JSON.stringify(solutionsEditMap)}
 const url = map[page.relativePath]
 if (url) return url
-return ${JSON.stringify(vueEditPattern)}.replace(':path', page.relativePath)`,
+if (page.relativePath === 'index.md') return 'https://github.com/Easemob-Community/easemob-community-docs/new/main?filename=index.md'
+const sourcePath = page.relativePath.startsWith('vue/') ? page.relativePath.slice(4) : page.relativePath
+return ${JSON.stringify(vueEditPattern)}.replace(':path', sourcePath)`,
 ) as (page: { relativePath: string }) => string
 
 // 解决方案属于聚合站层而非某个 UIKit 产品，nav/sidebar 在站壳合并，不动 vue 仓库的 locale
@@ -43,7 +45,10 @@ const rootLocale = {
   ...vueDocs.locale,
   themeConfig: {
     ...vueDocs.locale.themeConfig,
-    nav: [...vueDocs.locale.themeConfig.nav, solutionsDocs.navItem],
+    nav: [
+      ...vueDocs.locale.themeConfig.nav.filter((item: { text: string }) => item.text !== 'GitHub'),
+      solutionsDocs.navItem,
+    ],
     sidebar: withCollapsibleGroups({
       ...vueDocs.locale.themeConfig.sidebar,
       '/solutions/': solutionsDocs.sidebar,
@@ -107,11 +112,13 @@ const config = withMermaid(defineConfig({
       ...uniappDocs.locale,
       themeConfig: {
         ...uniappDocs.locale.themeConfig,
+        nav: uniappDocs.locale.themeConfig.nav.filter((item: { text: string }) => item.text !== 'GitHub'),
         sidebar: withCollapsibleGroups(uniappDocs.locale.themeConfig.sidebar),
       },
     },
   },
   themeConfig: {
+    i18nRouting: false,
     logo: { light: '/logo-light.png', dark: '/logo-dark.png' },
     siteTitle: '环信开发者社区文档站',
     outline: {

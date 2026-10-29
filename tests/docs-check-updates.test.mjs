@@ -332,7 +332,7 @@ test('CheckUpdates names the modal dialog and contains Tab focus', () => {
   assert.match(checkUpdatesComponent, /@keydown="handleDialogKeydown"/)
 })
 
-test('the docs layout mounts CheckUpdates in the global bottom slot', () => {
+test('the docs layout mounts CheckUpdates with the persistent global utilities', () => {
   assert.match(docsLayout, /import CheckUpdates from '\.\/components\/CheckUpdates\.vue'/)
-  assert.match(docsLayout, /<template #layout-bottom>\s*<CheckUpdates\s*\/>\s*<\/template>/)
+  assert.match(docsLayout, /<CheckUpdates\s*\/>\s*<BackToTop\s*\/>/)
 })

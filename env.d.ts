@@ -15,3 +15,20 @@ interface ImportMetaEnv {
 interface Window {
   _hmt?: [string, ...unknown[]][]
 }
+
+declare module 'vitepress/dist/client/theme-default/components/VPDocFooter.vue' {
+  import type { DefineComponent } from 'vue'
+  const component: DefineComponent
+  export default component
+}
+
+declare module 'vitepress/dist/client/theme-default/composables/outline.js' {
+  export interface MenuItem {
+    element: HTMLElement
+    title: string
+    link: string
+    level: number
+    children?: MenuItem[]
+  }
+  export function getHeaders(range: unknown): MenuItem[]
+}

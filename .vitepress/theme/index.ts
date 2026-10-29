@@ -5,6 +5,8 @@ import { createPinia } from 'pinia'
 import UIKit from '@easemob-community/uikit-im'
 import IconGallery from '../components/IconGallery.vue'
 import ChangelogTabs from '../components/ChangelogTabs.vue'
+import DocsImage from '../components/DocsImage.vue'
+import UniAppPlatformTabs from '../components/UniAppPlatformTabs.vue'
 import DocsConfigPanel from '../components/DocsConfigPanel.vue'
 import DemoBlock from './DemoBlock.vue'
 import Layout from './Layout.vue'
@@ -34,6 +36,8 @@ export default {
     app.component('IconGallery', IconGallery)
     // 更新日志三 tab 切换（uikit-im / core / chatroom）
     app.component('ChangelogTabs', ChangelogTabs)
+    app.component('DocsImage', DocsImage)
+    app.component('UniAppPlatformTabs', UniAppPlatformTabs)
     // 声明式配置面板：demo 内以 items 声明 + model 对象驱动开关，
     // 复刻 demo 应用设置面板交互（按钮组 / 复选框 / 数字输入 + 问号说明）
     app.component('DocsConfigPanel', DocsConfigPanel)

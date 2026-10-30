@@ -30,6 +30,18 @@ const localEntries = [
     local: true,
     editUrlBase: PORTAL_EDIT_URL_BASE,
   },
+  {
+    from: 'solutions/livestream-multi-chatroom/index.md',
+    to: 'solutions/livestream-multi-chatroom/index.md',
+    local: true,
+    editUrlBase: PORTAL_EDIT_URL_BASE,
+  },
+  {
+    from: 'solutions/private-live/index.md',
+    to: 'solutions/private-live/index.md',
+    local: true,
+    editUrlBase: PORTAL_EDIT_URL_BASE,
+  },
 ]
 
 function pageLink(page) {
@@ -65,6 +77,13 @@ export default {
     {
       text: '商家多角色会话',
       items: [{ text: '技术方案', link: '/solutions/merchant-multi-role/' }],
+    },
+    {
+      text: '直播方案',
+      items: [
+        { text: '单直播间多聊天室直播', link: '/solutions/livestream-multi-chatroom/' },
+        { text: '私域直播', link: '/solutions/private-live/' },
+      ],
     },
   ],
 }

@@ -37,6 +37,7 @@ const routeIcons: Readonly<Record<string, AppIconName>> = {
   '/solutions/': 'layers',
   '/solutions/customer-service/': 'message',
   '/solutions/merchant-multi-role/': 'users',
+  '/solutions/livestream-multi-chatroom/': 'sparkles',
 }
 
 export function getDocsSidebarIcon(item: DefaultTheme.SidebarItem, depth: number): AppIconName {

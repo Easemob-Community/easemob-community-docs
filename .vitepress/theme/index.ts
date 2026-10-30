@@ -11,6 +11,7 @@ import DocsConfigPanel from '../components/DocsConfigPanel.vue'
 import DocsApiIndex from './components/DocsApiIndex.vue'
 import DemoBlock from './DemoBlock.vue'
 import Layout from './Layout.vue'
+import { locationPageKey, servedPageKey, htmlFallbackPath } from '../support/page-key.mjs'
 import './style.css'
 
 export default {
@@ -19,6 +20,31 @@ export default {
   enhanceApp({ app, router }) {
     app.use(createPinia())
     app.use(UIKit)
+
+    // CDN 目录回退兜底：静态托管把 /xxx/ 错误回退成首页 HTML 时，SSR DOM 与
+    // location 目标页不一致，Vue hydration 会渲染出空白正文。VitePress 首屏在
+    // router.go() 完成后才 mount，这里在首次 go 返回后、mount 之前对比「HTML
+    // 预载的本页 chunk」与 location 推导的页面 key；不一致则重定向到显式的
+    // .html 地址（OSS 对该路径有正确产物），VitePress 加载数据后会把地址栏
+    // 还原为目录形式。不重定向 .html 自身的错配，避免产物缺失时死循环。
+    let isInitialGo = true
+    const go = router.go
+    router.go = async (href?: string) => {
+      const result = await go(href)
+      if (!isInitialGo)
+        return result
+      isInitialGo = false
+      if (typeof window === 'undefined')
+        return result
+      const served = servedPageKey(document)
+      const { pathname, search, hash } = window.location
+      const target = served && served !== locationPageKey(pathname)
+        ? htmlFallbackPath(pathname)
+        : null
+      if (target)
+        window.location.replace(target + search + hash)
+      return result
+    }
 
     // 百度统计 SPA 路由切换手动上报 pageview：hm.js 只自动统计首次加载，
     // 文档站客户端路由切换不产生新 pageview，需显式 _hmt.push；

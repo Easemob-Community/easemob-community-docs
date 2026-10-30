@@ -49,6 +49,8 @@ pnpm preview    # 预览 .content/.vitepress/dist
 
 构建产物：`.content/.vitepress/dist`。当前站点保持 `cleanUrls: false`，部署时需保留 `.html` 对象访问方式。
 
+目录索引：直接访问 `/solutions/`、`/vue/` 等目录 URL 依赖托管层把 `/path/` 解析为 `/path/index.html`。OSS 无目录索引能力，若 CDN 对 404 兜底回源到根 `index.html`，目录 URL 会拿到首页 SSR HTML，hydration 错乱导致正文空白。主题层（`.vitepress/theme/index.ts`）已内置检测兜底：发现 SSR 页面与 location 不一致时重定向到显式 `.html` 地址（由 `.vitepress/support/page-key.mjs` 提供判据）。根治需在 CDN 配置目录索引重写规则（`^/(.*)/$` → `/$1/index.html`，优先级高于 404 兜底），或为 bucket 开启静态网站托管并让 CDN 回源到 website endpoint。
+
 站点会每分钟 GET 请求入口 HTML，通过 `ETag`（优先）或 `Last-Modified` 指纹检测新构建；首次请求只建立基线，指纹变化后停止轮询并提示刷新。页面隐藏时暂停检测，回到前台立即检查；`localhost` 与 `127.0.0.1` 不发起检测。部署时需确保入口 HTML 不被长期缓存，且服务器或 CDN 会返回随发布变化的 `ETag` 或 `Last-Modified`，否则无法提示更新。
 
 ## 内容 manifest

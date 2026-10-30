@@ -105,6 +105,27 @@ test('product sync publishes uniApp component image assets to the public directo
   assert.equal(readFileSync(join(outDir, 'public/uniapp/guide/assets/shots/android/phone.webp'), 'utf8'), 'image')
 })
 
+test('Vue homepage hero image is published at its frontmatter URL', async t => {
+  const { withVueHomepageAssets } = await import('../scripts/sync-content.mjs')
+  const root = fixture(t)
+  const outDir = join(root, 'out')
+  mkdirSync(join(root, 'apps/docs/guide/images/overview'), { recursive: true })
+  writeFileSync(join(root, 'apps/docs/guide/images/overview/main.png'), 'hero image')
+  writeFileSync(join(root, 'package.json'), '{"version":"1.0.0"}')
+  const productManifest = {
+    ...manifest([{ from: 'apps/docs/guide/images/overview/main.png', to: 'guide/images/overview/main.png' }]),
+    product: 'vue',
+  }
+  const originalEntries = structuredClone(productManifest.entries)
+
+  const routedManifest = withVueHomepageAssets(productManifest)
+  syncProduct({ sourceRoot: root, manifest: routedManifest, outDir })
+
+  assert.equal(readFileSync(join(outDir, 'guide/images/overview/main.png'), 'utf8'), 'hero image')
+  assert.equal(readFileSync(join(outDir, 'public/guide/images/overview/main.png'), 'utf8'), 'hero image')
+  assert.deepEqual(productManifest.entries, originalEntries)
+})
+
 test('product sync resolves local entries from the portal root', t => {
   const root = fixture(t)
   const remoteRoot = join(root, 'remote')
@@ -296,6 +317,8 @@ test('repo solutions manifest keeps customer service routes and declares indepen
   assert.deepEqual(localEntries.map(entry => [entry.from, entry.to]), [
     ['solutions/index.md', 'solutions/index.md'],
     ['solutions/merchant-multi-role/index.md', 'solutions/merchant-multi-role/index.md'],
+    ['solutions/livestream-multi-chatroom/index.md', 'solutions/livestream-multi-chatroom/index.md'],
+    ['solutions/private-live/index.md', 'solutions/private-live/index.md'],
   ])
   for (const entry of localEntries)
     assert.equal(entry.editUrlBase, 'https://github.com/Easemob-Community/easemob-community-docs/edit/main/')
@@ -310,10 +333,58 @@ test('repo solutions manifest keeps customer service routes and declares indepen
     '解决方案总览',
     '智能客服（客户全场景方案）',
     '商家多角色会话',
+    '直播方案',
   ])
   assert.deepEqual(solutionsManifest.sidebar[2].items, [
     { text: '技术方案', link: '/solutions/merchant-multi-role/' },
   ])
+  assert.deepEqual(solutionsManifest.sidebar[3].items, [
+    { text: '单直播间多聊天室直播', link: '/solutions/livestream-multi-chatroom/' },
+    { text: '私域直播', link: '/solutions/private-live/' },
+  ])
+})
+
+test('private live solution covers verified easemob essentials', () => {
+  const content = readFileSync(
+    new URL('../solutions/private-live/index.md', import.meta.url),
+    'utf8',
+  )
+  for (const text of [
+    'ChatClient.init',
+    'client.login',
+    'onAllMemberMuteStateChanged',
+    'chatroom_msg_level',
+    'POST /{org}/{app}/messages/chatrooms',
+    '5 KB',
+    '100 次/秒',
+    'agora-fls-sdk',
+    'moderation/txt/check',
+    'setConsoleLogEnabled',
+  ])
+    assert.ok(content.includes(text), `missing private live essential: ${text}`)
+})
+
+test('livestream multi-chatroom solution covers routing, rate limit and moderation essentials', () => {
+  const content = readFileSync(
+    new URL('../solutions/livestream-multi-chatroom/index.md', import.meta.url),
+    'utf8',
+  )
+  for (const text of ['主', '副', '20 条/秒', '消息优先级', '节流', '弱网', '内容审核'])
+    assert.ok(content.includes(text), `missing livestream essential: ${text}`)
+})
+
+test('livestream multi-chatroom overview references published flow image', () => {
+  const content = readFileSync(
+    new URL('../solutions/livestream-multi-chatroom/index.md', import.meta.url),
+    'utf8',
+  )
+  assert.ok(content.includes('<a href="/solutions/livestream-multi-chatroom/multi-chatroom-flow.png" target="_blank" rel="noreferrer" aria-label="查看双聊天室业务流程高清大图">'))
+  assert.match(content, /<img src="\/solutions\/livestream-multi-chatroom\/multi-chatroom-flow\.png" alt="双聊天室业务流程/)
+  assert.ok(content.includes('点击图片查看高清大图'))
+  const image = readFileSync(
+    new URL('../public/solutions/livestream-multi-chatroom/multi-chatroom-flow.png', import.meta.url),
+  )
+  assert.ok(image.length > 10000)
 })
 
 test('merchant multi-role solution retains group notification and receipt boundaries', () => {

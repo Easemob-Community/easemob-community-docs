@@ -35,6 +35,19 @@ export function withEntryDestinations(manifest, destinations = {}) {
   }
 }
 
+export function withVueHomepageAssets(manifest) {
+  return {
+    ...manifest,
+    entries: [
+      ...manifest.entries,
+      {
+        from: 'apps/docs/guide/images/overview/main.png',
+        to: 'public/guide/images/overview/main.png',
+      },
+    ],
+  }
+}
+
 function assertInside(root, target, message) {
   const rel = relative(root, target)
   if (!rel || rel === '..') {
@@ -177,14 +190,15 @@ export async function syncAll({ generate = false, cwd = projectRoot } = {}) {
   for (const [product, manifestPath] of Object.entries(productManifests)) {
     const manifest = await loadManifest(roots[product], manifestPath)
     const routedManifest = withEntryDestinations(manifest, productEntryDestinations[product])
+    const productManifest = product === 'vue' ? withVueHomepageAssets(routedManifest) : routedManifest
     if (product === 'vue') {
-      routedManifest.markdownReplacements = {
-        ...routedManifest.markdownReplacements,
+      productManifest.markdownReplacements = {
+        ...productManifest.markdownReplacements,
         './guide/quickstart': '/guide/quickstart',
         './components/button': '/components/button',
       }
     }
-    products.push({ sourceRoot: roots[product], manifest: routedManifest })
+    products.push({ sourceRoot: roots[product], manifest: productManifest })
   }
   for (const [product, manifestPath] of Object.entries(localManifests)) {
     const manifest = await importManifest(resolve(projectRoot, manifestPath))
@@ -194,6 +208,7 @@ export async function syncAll({ generate = false, cwd = projectRoot } = {}) {
   if (generate) {
     const vueDocsRoot = resolve(roots.vue, 'apps/docs')
     execFileSync('pnpm', ['gen:api'], { cwd: vueDocsRoot, stdio: 'inherit' })
+    execFileSync('pnpm', ['check:api-reference'], { cwd: vueDocsRoot, stdio: 'inherit' })
     execFileSync('pnpm', ['split-changelog'], { cwd: vueDocsRoot, stdio: 'inherit' })
   }
 

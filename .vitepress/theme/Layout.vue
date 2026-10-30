@@ -7,6 +7,8 @@ import DocsHeroInfo from './components/DocsHeroInfo.vue'
 import CheckUpdates from './components/CheckUpdates.vue'
 import BackToTop from './components/BackToTop.vue'
 import CommunityHome from './components/home/CommunityHome.vue'
+import HomeCodeShowcase from './components/home/HomeCodeShowcase.vue'
+import { uniappHomeShowcase, vueHomeShowcase } from './components/home/product-code-examples'
 import SiteHeader from './components/navigation/SiteHeader.vue'
 import DocsLayout from './components/navigation/DocsLayout.vue'
 import { getDocsSectionNav } from './docs-context'
@@ -21,6 +23,11 @@ const isDocsLayout = computed(() => frontmatter.value.layout !== 'home')
 const hasDocsCategories = computed(() => (
   isDocsLayout.value && getDocsSectionNav(page.value.relativePath).length > 0
 ))
+const productHomeShowcase = computed(() => {
+  if (page.value.relativePath === 'vue/index.md') return vueHomeShowcase
+  if (page.value.relativePath === 'uniapp/index.md') return uniappHomeShowcase
+  return undefined
+})
 
 watch(
   isDark,
@@ -71,7 +78,7 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: { clientX: numbe
   <div
     v-else
     class="site-shell"
-    :class="[frontmatter.pageClass, { 'site-shell--with-categories': hasDocsCategories }]"
+    :class="[frontmatter.pageClass, { 'site-shell--with-categories': hasDocsCategories, 'site-shell--product-home': productHomeShowcase }]"
   >
     <a v-if="isDocsLayout" class="site-shell__skip" href="#doc-content">跳到正文</a>
     <SiteHeader />
@@ -80,6 +87,9 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: { clientX: numbe
     </DocsLayout>
     <Layout v-else class="home-layout">
       <template v-if="isCommunityHome" #home-hero-before><CommunityHome /></template>
+      <template v-if="productHomeShowcase" #home-hero-image>
+        <HomeCodeShowcase v-bind="productHomeShowcase" />
+      </template>
       <template #home-hero-info>
         <DocsHeroInfo
           :name="frontmatter.hero?.name"
@@ -128,6 +138,24 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: { clientX: numbe
 
 .home-layout :deep(.VPContent) {
   padding-top: 0;
+}
+
+/* 产品首页 hero 右侧为代码工作台：放开默认固定正方形截图容器 */
+.site-shell--product-home .home-layout :deep(.VPHero .image) {
+  order: 2;
+  margin: 0;
+  width: 100%;
+}
+
+.site-shell--product-home .home-layout :deep(.VPHero .image-container) {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  transform: none;
+}
+
+.site-shell--product-home .home-layout :deep(.VPHero .image-bg) {
+  display: none;
 }
 
 @media (max-width: 1023px) {

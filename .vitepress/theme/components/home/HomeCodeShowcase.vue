@@ -2,19 +2,29 @@
 import { computed, nextTick, ref } from 'vue'
 import { AnimatePresence, motion, useReducedMotion } from 'motion-v'
 import AppIcon from '../AppIcon.vue'
-import { homeCodeExamples } from './home-code-examples'
+import { homeCodeExamples, type CodeExample } from './home-code-examples'
 import { copyText } from './copy-text'
 
+const props = withDefaults(defineProps<{
+  folder?: string
+  examples?: readonly CodeExample[]
+  ariaLabel?: string
+}>(), {
+  folder: 'vue3-uikit',
+  examples: () => homeCodeExamples,
+  ariaLabel: 'Vue UIKit 代码工作台',
+})
+
 const shouldReduceMotion = useReducedMotion()
-const examples = homeCodeExamples
-const files = examples.map(example => example.files[0])
+const examples = computed(() => props.examples)
+const files = computed(() => examples.value.map(example => example.files[0]))
 const activeIndex = ref(0)
 const copyStatus = ref('')
-const activeExample = computed(() => examples[activeIndex.value])
+const activeExample = computed(() => examples.value[activeIndex.value])
 const activeFile = computed(() => activeExample.value.files[0])
 
 function selectExample(index: number, focus = false) {
-  activeIndex.value = (index + examples.length) % examples.length
+  activeIndex.value = (index + examples.value.length) % examples.value.length
   copyStatus.value = ''
   if (focus) {
     nextTick(() => document.getElementById(`home-code-tab-${activeExample.value.id}`)?.focus())
@@ -22,7 +32,7 @@ function selectExample(index: number, focus = false) {
 }
 
 function selectFile(fileId: string) {
-  const index = examples.findIndex(example => example.files.some(file => file.id === fileId))
+  const index = examples.value.findIndex(example => example.files.some(file => file.id === fileId))
   if (index >= 0) selectExample(index)
 }
 
@@ -31,7 +41,7 @@ function onTabKeydown(event: KeyboardEvent, index: number) {
   if (event.key === 'ArrowRight') nextIndex = index + 1
   if (event.key === 'ArrowLeft') nextIndex = index - 1
   if (event.key === 'Home') nextIndex = 0
-  if (event.key === 'End') nextIndex = examples.length - 1
+  if (event.key === 'End') nextIndex = examples.value.length - 1
   if (nextIndex === undefined) return
   event.preventDefault()
   selectExample(nextIndex, true)
@@ -46,7 +56,7 @@ async function copyActiveFile() {
 </script>
 
 <template>
-  <section class="home-code" aria-label="Vue UIKit 代码工作台">
+  <section class="home-code" :aria-label="ariaLabel">
     <div class="home-code__tabs" role="tablist" aria-label="代码示例">
       <button
         v-for="(example, index) in examples"
@@ -71,7 +81,7 @@ async function copyActiveFile() {
       <div class="home-code__sidebar">
         <div class="home-code__folder">
           <AppIcon name="folder" />
-          <span>vue3-uikit</span>
+          <span>{{ folder }}</span>
         </div>
         <ul aria-label="示例文件">
           <li v-for="file in files" :key="file.id">

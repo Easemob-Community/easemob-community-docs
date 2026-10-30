@@ -38,6 +38,8 @@ async function renderShowcase() {
   const render = new Function('Vue', code)(Vue)
   const app = Vue.createSSRApp({
     setup: () => ({
+      folder: 'vue3-uikit',
+      ariaLabel: 'Vue UIKit 代码工作台',
       examples: homeCodeExamples,
       files: homeCodeExamples.map(example => example.files[0]),
       activeIndex: 0,

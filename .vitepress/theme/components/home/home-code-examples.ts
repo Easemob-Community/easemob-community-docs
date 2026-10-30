@@ -20,7 +20,7 @@ export interface CodeExample {
   files: CodeFile[]
 }
 
-const token = (text: string, type: CodeTokenType = 'plain'): CodeToken => ({ text, type })
+export const token = (text: string, type: CodeTokenType = 'plain'): CodeToken => ({ text, type })
 
 export const homeCodeExamples: readonly CodeExample[] = [
   {

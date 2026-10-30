@@ -79,8 +79,8 @@ test('code showcase renders accessible scenario tabs, a file tree and real sourc
 test('code showcase identifies the example as a Vue 3 UIKit project', async () => {
   const html = await renderShowcase()
 
-  assert.match(html, /<span>vue3-uikit-app<\/span>/)
-  assert.match(html, /vue3-uikit-app \/ Terminal/)
+  assert.match(html, /<span>vue3-uikit<\/span>/)
+  assert.match(html, /vue3-uikit \/ Terminal/)
 })
 
 test('code examples contain the verified registration and component snippets', async () => {

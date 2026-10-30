@@ -31,7 +31,7 @@ export const homeCodeExamples: readonly CodeExample[] = [
       {
         id: 'install-terminal',
         name: 'Terminal',
-        path: 'vue3-uikit-app / Terminal',
+        path: 'vue3-uikit / Terminal',
         language: 'bash',
         lines: [
           [token('# 在 Vue 3 项目中安装 UIKit、SDK 与状态管理', 'comment')],

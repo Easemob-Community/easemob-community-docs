@@ -71,7 +71,7 @@ async function copyActiveFile() {
       <div class="home-code__sidebar">
         <div class="home-code__folder">
           <AppIcon name="folder" />
-          <span>vue3-uikit-app</span>
+          <span>vue3-uikit</span>
         </div>
         <ul aria-label="示例文件">
           <li v-for="file in files" :key="file.id">

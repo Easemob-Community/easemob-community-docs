@@ -8,6 +8,7 @@ import ChangelogTabs from '../components/ChangelogTabs.vue'
 import DocsImage from '../components/DocsImage.vue'
 import UniAppPlatformTabs from '../components/UniAppPlatformTabs.vue'
 import DocsConfigPanel from '../components/DocsConfigPanel.vue'
+import DocsApiIndex from './components/DocsApiIndex.vue'
 import DemoBlock from './DemoBlock.vue'
 import Layout from './Layout.vue'
 import './style.css'
@@ -41,5 +42,6 @@ export default {
     // 声明式配置面板：demo 内以 items 声明 + model 对象驱动开关，
     // 复刻 demo 应用设置面板交互（按钮组 / 复选框 / 数字输入 + 问号说明）
     app.component('DocsConfigPanel', DocsConfigPanel)
+    app.component('DocsApiIndex', DocsApiIndex)
   },
 } satisfies Theme

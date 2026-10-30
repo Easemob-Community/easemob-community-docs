@@ -76,6 +76,13 @@ test('code showcase renders accessible scenario tabs, a file tree and real sourc
   assert.match(html, /role="status"/)
 })
 
+test('code showcase identifies the example as a Vue 3 UIKit project', async () => {
+  const html = await renderShowcase()
+
+  assert.match(html, /<span>vue3-uikit-app<\/span>/)
+  assert.match(html, /vue3-uikit-app \/ Terminal/)
+})
+
 test('code examples contain the verified registration and component snippets', async () => {
   const { homeCodeExamples } = await loadTypescript('.vitepress/theme/components/home/home-code-examples.ts')
 

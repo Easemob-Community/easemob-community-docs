@@ -51,3 +51,13 @@ test('locale navigation leaves repository links to the product-aware component',
     assert.equal(locale.themeConfig.nav.some(item => item.text === 'GitHub'), false)
   }
 })
+
+test('portal-level navigation stays neutral: UIKit-internal entries stay out of the global nav', async () => {
+  const config = await loadSiteConfig()
+
+  assert.equal(config.locales.root.themeConfig.nav.some(item => item.text === 'API'), false)
+  assert.deepEqual(
+    config.locales.root.themeConfig.nav.map(item => item.text),
+    ['首页', '解决方案'],
+  )
+})

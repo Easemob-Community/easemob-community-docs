@@ -40,13 +40,15 @@ const sourcePath = page.relativePath.startsWith('vue/') ? page.relativePath.slic
 return ${JSON.stringify(vueEditPattern)}.replace(':path', sourcePath)`,
 ) as (page: { relativePath: string }) => string
 
-// 解决方案属于聚合站层而非某个 UIKit 产品，nav/sidebar 在站壳合并，不动 vue 仓库的 locale
+// 解决方案属于聚合站层而非某个 UIKit 产品，nav/sidebar 在站壳合并，不动 vue 仓库的 locale；
+// GitHub 交给产品感知组件；指南/组件/API 属于 UIKit 产品内部内容（由文档页分类导航承载），
+// 壳站顶层导航保持中性：首页 / 产品切换 / 解决方案
 const rootLocale = {
   ...vueDocs.locale,
   themeConfig: {
     ...vueDocs.locale.themeConfig,
     nav: [
-      ...vueDocs.locale.themeConfig.nav.filter((item: { text: string }) => item.text !== 'GitHub'),
+      ...vueDocs.locale.themeConfig.nav.filter((item: { text: string }) => !['GitHub', '指南', '组件', 'API'].includes(item.text)),
       solutionsDocs.navItem,
     ],
     sidebar: withCollapsibleGroups({

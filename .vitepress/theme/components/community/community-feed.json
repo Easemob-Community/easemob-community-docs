@@ -1,0 +1,244 @@
+{
+  "generatedAt": "2026-10-31T04:02:34.784Z",
+  "articles": [
+    {
+      "id": "10010000000000291",
+      "title": "环信实时互动套件 - 限时优惠 99 元",
+      "link": "/community/article/10010000000000291.html",
+      "authorName": "环子",
+      "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5UaU3RzfwpS.png",
+      "description": "环信 IM+RTC 一体化实时互动套件，一站式提供消息、音视频与互动直播能力，高效构建产品内实时互动场景。",
+      "publishedAt": "2026-10-15",
+      "viewCount": 152
+    },
+    {
+      "id": "10010000000000265",
+      "title": "体验了无业一年和远程工作一个月, 你猜有想象中那么爽吗",
+      "link": "/community/article/10010000000000265.html",
+      "authorName": "上帝之眼",
+      "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
+      "description": "失业了一年多后, 有了一个特殊的契机, 远程工作到现在一个月了, 有很多感触想聊一下. 在家工作有想象中那么爽吗? 爽, 但一些情况与想象中的并不一样. &lt...",
+      "publishedAt": "2025-06-30",
+      "viewCount": 600
+    },
+    {
+      "id": "10010000000000264",
+      "title": "什么语言最适合用来游戏开发？",
+      "link": "/community/article/10010000000000264.html",
+      "authorName": "上帝之眼",
+      "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
+      "description": "什么语言最适合用来游戏开发？ 游戏开发，是一项结合了图形渲染、性能优化、系统架构与玩家体验的综合艺术，而“选用什么编程语言”这个问题，往往是新手开发者迈入这片领域时面临的第一个技术岔路口。 &...",
+      "publishedAt": "2025-06-30",
+      "viewCount": 880
+    },
+    {
+      "id": "10010000000000263",
+      "title": "如何优雅的防止按钮重复点击",
+      "link": "/community/article/10010000000000263.html",
+      "authorName": "上帝之眼",
+      "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
+      "description": "",
+      "publishedAt": "2025-06-30",
+      "viewCount": 515
+    },
+    {
+      "id": "10010000000000262",
+      "title": "最高3000万！全球科技闪亮苏州，“赢在苏州”2025第二届全球创新创业大赛圆满落幕！",
+      "link": "/community/article/10010000000000262.html",
+      "authorName": "智能互联",
+      "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
+      "description": "助力苏州打造具有全球影响力的产业科技创新中心主承载区,7月9日,2025“赢在苏州”第二届全球创新创业大赛总决赛在苏州落下帷幕,157个来自海内外的决赛项目经过激烈角逐,最终7个项目脱颖而出获评一等奖。",
+      "publishedAt": "2025-07-08",
+      "viewCount": 617
+    },
+    {
+      "id": "10010000000000261",
+      "title": "用 iframe 实现前端批量下载的优雅方案 —— 从原理到实战",
+      "link": "/community/article/10010000000000261.html",
+      "authorName": "上帝之眼",
+      "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
+      "description": "传统的下载方式如window.open()或 标签点击存在诸多痛点： 批量下载时浏览器会疯狂弹窗 HTTPS页面下载HTTP资源被拦截 &...",
+      "publishedAt": "2025-07-09",
+      "viewCount": 507
+    },
+    {
+      "id": "10010000000000260",
+      "title": "我为什么放弃了“大厂梦”，去了一家“小公司”？",
+      "link": "/community/article/10010000000000260.html",
+      "authorName": "上帝之眼",
+      "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
+      "description": "我，前端八年。我的履历上，没有那些能让HR眼前一亮的名字，比如字节、阿里，国内那些头部的互联网公司。 “每个程序员都有一个大厂梦”，这句话我听了八年。说实话，我也有过，而且非常强烈。 刚毕业那几年，我把进大厂当作唯一的目标。我刷过算法题，背过“...",
+      "publishedAt": "2025-07-12",
+      "viewCount": 619
+    },
+    {
+      "id": "10010000000000259",
+      "title": "jwt，过滤器，拦截器用法和介绍",
+      "link": "/community/article/10010000000000259.html",
+      "authorName": "上帝之眼",
+      "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
+      "description": "",
+      "publishedAt": "2025-07-20",
+      "viewCount": 565
+    },
+    {
+      "id": "10010000000000258",
+      "title": "技术多久没有进步了？",
+      "link": "/community/article/10010000000000258.html",
+      "authorName": "上帝之眼",
+      "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
+      "description": "很久没有写东西了，这个选题正好聊一下。 对于这个问题，我的答案是 1 年左右——我进外包的日子。 在外包中，我的工作日常就是搞业务，天天 CRUD，有人会讲，CRUD 也能玩出花来，只能是你自己对技术没有了追求。我承认，也确实是这样，外包的业务...",
+      "publishedAt": "2025-07-20",
+      "viewCount": 644
+    },
+    {
+      "id": "10010000000000257",
+      "title": "收到苹果3.2f之后，有件傻事千万别干！",
+      "link": "/community/article/10010000000000257.html",
+      "authorName": "上帝之眼",
+      "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
+      "description": "前言 对于提审Appstore来说，3.2f是早些年 Other-Other条款的升级版 ，其本质省流来说：“你死了！直接行刑！”。 ...",
+      "publishedAt": "2025-07-22",
+      "viewCount": 879
+    }
+  ],
+  "videos": [
+    {
+      "id": "N1s4",
+      "title": "公开课35期-小程序直播",
+      "link": "/community/video/N1s4.html",
+      "cover": "https://www.easemob.com/community/uploads/video/20181113/a956dd1c9c99100ce0b7445fd983a438.jpg",
+      "duration": 2400,
+      "authorName": "袁灿",
+      "viewCount": 58361
+    },
+    {
+      "id": "N1m4",
+      "title": "基于IM的全媒体智能客服",
+      "link": "/community/video/N1m4.html",
+      "cover": "https://www.easemob.com/community/uploads/video/20160728/5eab651cbd8a92845e2842a060af4a95.jpg",
+      "duration": 180,
+      "authorName": "beyond",
+      "viewCount": 53799
+    },
+    {
+      "id": "N1o4",
+      "title": "公开课17期-视频客服",
+      "link": "/community/video/N1o4.html",
+      "cover": "https://www.easemob.com/community/uploads/video/20181113/1122e705bf9fb5bde197f4ee206fe579.jpg",
+      "duration": 2400,
+      "authorName": "符宁",
+      "viewCount": 38097
+    },
+    {
+      "id": "N1t4",
+      "title": "公开课15期-人脸特效",
+      "link": "/community/video/N1t4.html",
+      "cover": "https://www.easemob.com/community/uploads/video/20181113/94be15e28cd219d69024faa84f8e718e.jpg",
+      "duration": 2400,
+      "authorName": "林珊珊",
+      "viewCount": 35896
+    },
+    {
+      "id": "N1p4",
+      "title": "公开课16期-智能鉴黄",
+      "link": "/community/video/N1p4.html",
+      "cover": "https://www.easemob.com/community/uploads/video/20181113/3e656d9ef1429b97dcc28549f5dd140b.jpg",
+      "duration": 600,
+      "authorName": "章国良",
+      "viewCount": 35144
+    },
+    {
+      "id": "N1Y2",
+      "title": "Unity 3d 嵌入iOS原生项目中",
+      "link": "/community/video/N1Y2.html",
+      "cover": "https://www.easemob.com/community/uploads/video/20220714/da3af61d88e3cd71301e7c0f80fc4488.jpg",
+      "duration": 1500,
+      "authorName": "晓峰",
+      "viewCount": 26909
+    },
+    {
+      "id": "N1R3",
+      "title": "公开课11-集成环信移动客服",
+      "link": "/community/video/N1R3.html",
+      "cover": "https://www.easemob.com/community/uploads/video/20170424/465b3bb75c6b4bd71680d2d5e1e8564e.jpg",
+      "duration": 2700,
+      "authorName": "小双mm",
+      "viewCount": 20903
+    },
+    {
+      "id": "N1T3",
+      "title": "环信工单创建与流转说明视频",
+      "link": "/community/video/N1T3.html",
+      "cover": "https://www.easemob.com/community/uploads/video/20161230/a6cc1950f834c150df21ac84fae43671.png",
+      "duration": 720,
+      "authorName": "于明",
+      "viewCount": 15366
+    }
+  ],
+  "projects": [
+    {
+      "id": "C162",
+      "title": "环信Server SDK—Go语言版本",
+      "link": "/community/project/C162.html",
+      "cover": "https://www.easemob.com/community/uploads/project/5MXMFtSCf1G.png",
+      "description": "使用Go语言高效封装的环信 IM 的 Server API 接口",
+      "repo": "https://github.com/xiaofengin/easemob-go",
+      "tags": []
+    },
+    {
+      "id": "C172",
+      "title": "二次元恋爱社交—mua",
+      "link": "/community/project/C172.html",
+      "cover": "https://www.imgeek.net/uploads/code/20220802/c015a677834d48266fc3bf8e69845251.png",
+      "description": "mua是一款基于环信IM+声网RTC打造的二次元恋爱互动开源项目,实现一对一单聊在二次元社交领域的新场景。",
+      "repo": "https://github.com/easemob/mua",
+      "tags": []
+    },
+    {
+      "id": "C1g6",
+      "title": "环信医疗Demo-丁雨医生",
+      "link": "/community/project/C1g6.html",
+      "cover": "https://www.easemob.com/community/uploads/project/5MY4bwME4Lu.png",
+      "description": "使用环信 IM +声网 RTC 共同打造的在线医疗场景解决方案。支持图文、电话、视频问诊，全面覆盖医疗场景下各类问诊形式的需求。典型使用场景包含如：医院导诊、医院线上问诊、家庭医生1v1视频问诊等。 此应用基于 uni-app 框架（vue2）开发，一次开发即可快速实现多端应用。",
+      "repo": "https://github.com/easemob/medical_treatment_demo",
+      "tags": []
+    },
+    {
+      "id": "C1d6",
+      "title": "环信语聊房 Demo",
+      "link": "/community/project/C1d6.html",
+      "cover": "https://www.easemob.com/community/uploads/project/5MYg93uxUyq.png",
+      "description": "基于环信 IM 的实时语聊房解决方案，支持创建房间、礼物互动、点赞、聊天、美声特效及空间音效等核心功能，专为泛娱乐社交、在线KTV、连麦开黑等纯音频社交场景打造的一站式互动方案。",
+      "repo": "https://github.com/easemob/voiceroom_demo_android",
+      "tags": []
+    },
+    {
+      "id": "C1f6",
+      "title": "仿 Discord-环信超级社区",
+      "link": "/community/project/C1f6.html",
+      "cover": "https://www.easemob.com/community/uploads/project/5MYg4LPqTud.png",
+      "description": "环信超级社区是一款基于环信 IM 打造的类 Discord 实时社区应用场景方案，提供安卓、iOS 和 Web 三端，源码开源，便于开发者二次开发与定制。",
+      "repo": "https://github.com/easemob/Circle-Demo-Web",
+      "tags": []
+    },
+    {
+      "id": "C1c6",
+      "title": "AI 情感陪伴—Chatty AI",
+      "link": "/community/project/C1c6.html",
+      "cover": "https://www.easemob.com/community/uploads/project/5MYgbmjMzhm.png",
+      "description": "Chatty AI 是一款使用环信 IM × MiniMax 大模型 共同打造的AI 情感陪伴 APP ，依用户描述生成智能体并与智能体创建单聊、群聊，体验人与 AI 深度沟通。",
+      "repo": "https://github.com/easemob/Demo-ChattyAI",
+      "tags": []
+    },
+    {
+      "id": "C1e6",
+      "title": "环信直播聊天室 Demo",
+      "link": "/community/project/C1e6.html",
+      "cover": "https://www.easemob.com/community/uploads/project/5MYg6Xuy2iA.png",
+      "description": "Demo 完整展示了环信 IM SDK 在直播场景下的核心能力，涵盖弹幕聊天、礼物打赏、自定义消息等高频互动功能，并支持与声网音视频 SDK 无缝结合。",
+      "repo": "https://github.com/easemob/livestream_demo_android",
+      "tags": []
+    }
+  ]
+}

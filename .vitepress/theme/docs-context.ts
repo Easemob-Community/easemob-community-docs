@@ -70,6 +70,7 @@ const docsSectionNavigation: Readonly<Record<Exclude<ProductKey, 'portal'>, read
   ],
   uniapp: [
     { label: '开始', link: '/uniapp/guide/quickstart', icon: 'rocket', match: path => /^(quickstart|concepts)\.md$/.test(uniappGuidePage(path)) },
+    { label: 'AI 接入 Skills', link: '/uniapp/guide/agent-skills', icon: 'sparkles', match: path => /^(agent-skills|skills-).*\.md$/.test(uniappGuidePage(path)) },
     { label: '页面指南', link: '/uniapp/guide/pages-conversation', icon: 'book', match: path => uniappGuidePage(path).startsWith('pages-') },
     { label: '组件参考', link: '/uniapp/guide/components', icon: 'component', match: path => uniappGuidePage(path).startsWith('components') },
     { label: 'API 与配置', link: '/uniapp/api/', icon: 'code', match: path => path.startsWith('uniapp/api/') || /^(api-|config\.|messaging\.)/.test(uniappGuidePage(path)) },

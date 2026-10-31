@@ -32,6 +32,8 @@ test('docs context resolves the current section without producing one for home p
   assert.deepEqual(getDocsSection('uniapp/api/kit-messages.md'), { label: 'API 与配置', link: '/uniapp/api/' })
   assert.deepEqual(getDocsSection('uniapp/guide/api-types.md'), { label: 'API 与配置', link: '/uniapp/api/' })
   assert.deepEqual(getDocsSection('uniapp/guide/screenshots.md'), { label: '界面参考', link: '/uniapp/guide/screenshots' })
+  assert.deepEqual(getDocsSection('uniapp/guide/agent-skills.md'), { label: 'AI 接入 Skills', link: '/uniapp/guide/agent-skills' })
+  assert.deepEqual(getDocsSection('uniapp/guide/skills-integration.md'), { label: 'AI 接入 Skills', link: '/uniapp/guide/agent-skills' })
   assert.equal(getDocsSection('index.md'), undefined)
   assert.equal(getDocsSection('uniapp/index.md'), undefined)
 })
@@ -43,7 +45,7 @@ test('docs section navigation shares ordered categories across products', async 
   assert.deepEqual(getDocsSectionNav('api/index.md').map(item => item.label), ['指南', '组件', 'API'])
   assert.deepEqual(
     getDocsSectionNav('uniapp/guide/components-basic.md').map(item => item.label),
-    ['开始', '页面指南', '组件参考', 'API 与配置', '设计与运行', '进阶接入', '示例与版本', '界面参考'],
+    ['开始', 'AI 接入 Skills', '页面指南', '组件参考', 'API 与配置', '设计与运行', '进阶接入', '示例与版本', '界面参考'],
   )
   assert.deepEqual(
     getDocsSectionNav('solutions/customer-service/index.md').map(item => item.label),

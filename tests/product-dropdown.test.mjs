@@ -169,3 +169,22 @@ test('compiled styles keep the custom product dropdown usable in the mobile menu
   assert.match(code, /\.site-header__body \.uikit-docs-switcher__trigger\s*\{[^}]*min-height:\s*48px/)
   assert.match(code, /\.site-header__body \.uikit-docs-switcher__popover\s*\{[^}]*min-width:\s*0/)
 })
+
+test('desktop dropdowns bridge the 8px hover gap so the pointer can reach the options', () => {
+  const navSource = readFileSync(
+    new URL('../.vitepress/theme/components/navigation/SiteHeaderNav.vue', import.meta.url),
+    'utf8',
+  )
+  const navBridge = navSource.match(/\.site-header-nav--desktop \.site-header-nav__dropdown::before\s*\{[\s\S]*?\}/)
+  assert.ok(navBridge, 'SiteHeaderNav desktop dropdown must include a ::before hover bridge over the gap')
+  assert.match(navBridge[0], /content:\s*'/)
+  assert.match(navBridge[0], /top:\s*-8px/)
+  assert.match(navBridge[0], /height:\s*8px/)
+
+  const switcherSource = readFileSync(fileUrl, 'utf8')
+  const switcherBridge = switcherSource.match(/\.uikit-docs-switcher__popover::before\s*\{[\s\S]*?\}/)
+  assert.ok(switcherBridge, 'UiKitDocsSwitcher popover must include a ::before hover bridge over the gap')
+  assert.match(switcherBridge[0], /content:\s*'/)
+  assert.match(switcherBridge[0], /top:\s*-8px/)
+  assert.match(switcherBridge[0], /height:\s*8px/)
+})

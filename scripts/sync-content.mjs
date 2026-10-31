@@ -205,6 +205,8 @@ export async function syncAll({ generate = false, cwd = projectRoot } = {}) {
     products.push({ sourceRoot: roots[product], manifest })
   }
 
+  execFileSync(process.execPath, ['scripts/check-skills.mjs'], { cwd: roots.uniapp })
+
   if (generate) {
     const vueDocsRoot = resolve(roots.vue, 'apps/docs')
     execFileSync('pnpm', ['gen:api'], { cwd: vueDocsRoot, stdio: 'inherit' })

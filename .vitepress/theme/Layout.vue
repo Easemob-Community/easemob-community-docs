@@ -19,7 +19,8 @@ const version = import.meta.env.EASEMOB_UIKIT_VERSION
 const chatroomVersion = import.meta.env.EASEMOB_UIKIT_CHATROOM_VERSION
 const uniappVersion = import.meta.env.EASEMOB_UIKIT_UNIAPP_VERSION
 const isCommunityHome = computed(() => page.value.relativePath === 'index.md')
-const isDocsLayout = computed(() => frontmatter.value.layout !== 'home')
+const isPortalPage = computed(() => frontmatter.value.layout === 'portal')
+const isDocsLayout = computed(() => frontmatter.value.layout !== 'home' && !isPortalPage.value)
 const hasDocsCategories = computed(() => (
   isDocsLayout.value && getDocsSectionNav(page.value.relativePath).length > 0
 ))
@@ -80,9 +81,10 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: { clientX: numbe
     class="site-shell"
     :class="[frontmatter.pageClass, { 'site-shell--with-categories': hasDocsCategories, 'site-shell--product-home': productHomeShowcase }]"
   >
-    <a v-if="isDocsLayout" class="site-shell__skip" href="#doc-content">跳到正文</a>
+    <a v-if="isDocsLayout || isPortalPage" class="site-shell__skip" href="#doc-content">跳到正文</a>
     <SiteHeader />
-    <DocsLayout v-if="isDocsLayout">
+    <div v-if="isPortalPage" class="portal-page"><Content /></div>
+    <DocsLayout v-else-if="isDocsLayout">
       <template #doc-before><DocsBreadcrumb /></template>
     </DocsLayout>
     <Layout v-else class="home-layout">
@@ -112,6 +114,10 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: { clientX: numbe
 
 .site-shell--with-categories {
   --docs-header-total: calc(var(--docs-header-height) + var(--docs-category-height));
+}
+
+.portal-page {
+  min-height: calc(100vh - var(--docs-header-total));
 }
 
 .site-shell__skip {

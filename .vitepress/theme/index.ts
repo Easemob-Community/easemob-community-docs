@@ -9,6 +9,8 @@ import DocsImage from '../components/DocsImage.vue'
 import UniAppPlatformTabs from '../components/UniAppPlatformTabs.vue'
 import DocsConfigPanel from '../components/DocsConfigPanel.vue'
 import DocsApiIndex from './components/DocsApiIndex.vue'
+import CommunityPortal from './components/community/CommunityPortal.vue'
+import CommunityDetail from './components/community/CommunityDetail.vue'
 import DemoBlock from './DemoBlock.vue'
 import Layout from './Layout.vue'
 import { locationPageKey, servedPageKey, htmlFallbackPath } from '../support/page-key.mjs'
@@ -69,5 +71,9 @@ export default {
     // 复刻 demo 应用设置面板交互（按钮组 / 复选框 / 数字输入 + 问号说明）
     app.component('DocsConfigPanel', DocsConfigPanel)
     app.component('DocsApiIndex', DocsApiIndex)
+    // 社区精选门户页（community.md）：热门文章 / 视频教程 / 开源项目，构建期同步静态数据
+    app.component('CommunityPortal', CommunityPortal)
+    // 社区内容详情容器页（community/<type>/<id>.md）：站内渲染文章/视频/项目详情
+    app.component('CommunityDetail', CommunityDetail)
   },
 } satisfies Theme

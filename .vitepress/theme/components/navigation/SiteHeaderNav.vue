@@ -202,6 +202,16 @@ onBeforeUnmount(() => {
   box-shadow: var(--doc-shadow-lg);
 }
 
+/* 桥接触发器与下拉之间的 8px 空隙，指针移入选项时不会触发 pointerleave 收起 */
+.site-header-nav--desktop .site-header-nav__dropdown::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  right: 0;
+  left: 0;
+  height: 8px;
+}
+
 .site-header-nav--mobile .site-header-nav__link {
   display: flex;
   justify-content: space-between;

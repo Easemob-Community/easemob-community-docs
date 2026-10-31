@@ -11,7 +11,7 @@
     "dev": "pnpm content:sync && vitepress dev .content",
     "build": "pnpm content:sync && pnpm content:check && vitepress build .content && node scripts/check-content.mjs .content/.vitepress/dist",
     "preview": "vitepress preview .content",
-    "content:sync": "node scripts/sync-content.mjs --generate",
+    "content:sync": "node scripts/sync-content.mjs --generate && node scripts/sync-community-content.mjs",
     "content:check": "node scripts/check-content.mjs",
     "test": "node --test tests/*.test.mjs"
   },

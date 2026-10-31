@@ -196,6 +196,18 @@ onBeforeUnmount(() => {
   transform-origin: top left;
 }
 
+@media (min-width: 1024px) {
+  /* 桥接触发器与下拉之间的 8px 空隙，指针移入选项时不会触发 pointerleave 收起 */
+  .uikit-docs-switcher__popover::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    right: 0;
+    left: 0;
+    height: 8px;
+  }
+}
+
 .uikit-docs-switcher__options {
   margin: 0;
   padding: 0;

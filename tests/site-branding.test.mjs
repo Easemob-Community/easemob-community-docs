@@ -58,6 +58,6 @@ test('portal-level navigation stays neutral: UIKit-internal entries stay out of 
   assert.equal(config.locales.root.themeConfig.nav.some(item => item.text === 'API'), false)
   assert.deepEqual(
     config.locales.root.themeConfig.nav.map(item => item.text),
-    ['首页', '解决方案'],
+    ['首页', '社区', '解决方案'],
   )
 })

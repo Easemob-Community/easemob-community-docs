@@ -290,6 +290,7 @@ test('repo portal manifest owns the local community homepage', async () => {
   assert.deepEqual(portalManifest.versionFiles, {})
   assert.deepEqual(portalManifest.entries, [
     { from: 'index.md', to: 'index.md', local: true },
+    { from: 'community.md', to: 'community.md', local: true },
   ])
 })
 
@@ -411,4 +412,83 @@ test('merchant multi-role overview references published desktop and mobile image
     )
     assert.ok(image.length > 10000)
   }
+})
+
+test('uniApp Agent Skills docs are generated and current', async () => {
+  const roots = resolveSourceRoots()
+  const { pathToFileURL } = await import('node:url')
+  const generatorUrl = pathToFileURL(resolve(roots.uniapp, 'scripts/sync-skills-docs.mjs'))
+  const { syncSkillsDocs } = await import(generatorUrl)
+  const outputs = syncSkillsDocs({ check: true })
+
+  assert.equal(outputs.length, 9)
+  assert.ok(outputs.some(file => file.endsWith('docs/GUIDE-AGENT-SKILLS.md')))
+  assert.ok(outputs.some(file => file.endsWith('docs/SKILLS-INTEGRATION.md')))
+})
+
+test('uniApp manifest publishes Agent Skills pages with source edit links', async () => {
+  const roots = resolveSourceRoots()
+  const manifest = await loadManifest(roots.uniapp, 'docs/docs.manifest.mjs')
+  const expected = {
+    'docs/GUIDE-AGENT-SKILLS.md': ['uniapp/guide/agent-skills.md', 'skills/README.md'],
+    'docs/SKILLS-INTEGRATION.md': ['uniapp/guide/skills-integration.md', 'skills/em-host-integration/SKILL.md'],
+    'docs/SKILLS-CONVERSATION-CHAT.md': ['uniapp/guide/skills-conversation-chat.md', 'skills/em-host-conversation-chat/SKILL.md'],
+    'docs/SKILLS-CONTACTS-GROUPS.md': ['uniapp/guide/skills-contacts-groups.md', 'skills/em-host-contacts-groups/SKILL.md'],
+    'docs/SKILLS-BUSINESS-EXTENSION.md': ['uniapp/guide/skills-business-extension.md', 'skills/em-host-business-extension/SKILL.md'],
+    'docs/SKILLS-AI-STREAM.md': ['uniapp/guide/skills-ai-stream.md', 'skills/em-host-ai-stream/SKILL.md'],
+    'docs/SKILLS-THEME-I18N.md': ['uniapp/guide/skills-theme-i18n.md', 'skills/em-host-theme-i18n/SKILL.md'],
+    'docs/SKILLS-MP-SUBPACKAGE.md': ['uniapp/guide/skills-mp-subpackage.md', 'skills/em-host-mp-subpackage/SKILL.md'],
+    'docs/SKILLS-TROUBLESHOOTING.md': ['uniapp/guide/skills-troubleshooting.md', 'skills/em-host-troubleshooting/SKILL.md'],
+  }
+
+  for (const [source, [destination, editSource]] of Object.entries(expected)) {
+    assert.ok(manifest.entries.some(entry => entry.from === source && entry.to === destination), `missing ${destination}`)
+    assert.equal(
+      manifest.locale.themeConfig.editLink.pattern({ relativePath: destination }),
+      `https://github.com/Easemob-Community/easemob-uikit-uniapp/edit/dev/${editSource}`,
+    )
+  }
+})
+
+test('content sync stops when uniApp Skill docs are stale', async t => {
+  const cwd = fixture(t)
+  const vueRoot = join(cwd, 'vue')
+  const uniappRoot = join(cwd, 'uniapp')
+  for (const [root, product, manifestDir] of [
+    [vueRoot, 'vue', 'apps/docs'],
+    [uniappRoot, 'uniapp', 'docs'],
+  ]) {
+    mkdirSync(join(root, manifestDir), { recursive: true })
+    writeFileSync(
+      join(root, manifestDir, 'docs.manifest.mjs'),
+      `export default { product: '${product}', entries: [], versionFiles: {} }`,
+    )
+  }
+  mkdirSync(join(vueRoot, 'apps/docs/guide/images/overview'), { recursive: true })
+  writeFileSync(join(vueRoot, 'apps/docs/guide/images/overview/main.png'), 'image')
+  mkdirSync(join(uniappRoot, 'scripts'), { recursive: true })
+  writeFileSync(
+    join(uniappRoot, 'scripts/check-skills.mjs'),
+    "console.error('stale Skills docs'); process.exit(1)",
+  )
+  const previousVueRoot = process.env.VUE_UIKIT_ROOT
+  const previousUniappRoot = process.env.UNIAPP_UIKIT_ROOT
+  const previousCustomerRoot = process.env.CUSTOMER_SERVICE_ROOT
+  process.env.VUE_UIKIT_ROOT = vueRoot
+  process.env.UNIAPP_UIKIT_ROOT = uniappRoot
+  process.env.CUSTOMER_SERVICE_ROOT = resolveSourceRoots().solutions
+  t.after(() => {
+    if (previousVueRoot === undefined) delete process.env.VUE_UIKIT_ROOT
+    else process.env.VUE_UIKIT_ROOT = previousVueRoot
+    if (previousUniappRoot === undefined) delete process.env.UNIAPP_UIKIT_ROOT
+    else process.env.UNIAPP_UIKIT_ROOT = previousUniappRoot
+    if (previousCustomerRoot === undefined) delete process.env.CUSTOMER_SERVICE_ROOT
+    else process.env.CUSTOMER_SERVICE_ROOT = previousCustomerRoot
+  })
+  const { syncAll } = await import('../scripts/sync-content.mjs')
+
+  await assert.rejects(syncAll({ cwd }), error => {
+    assert.match(String(error), /stale Skills docs/)
+    return true
+  })
 })

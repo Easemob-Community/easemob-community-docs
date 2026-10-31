@@ -42,13 +42,21 @@ return ${JSON.stringify(vueEditPattern)}.replace(':path', sourcePath)`,
 
 // 解决方案属于聚合站层而非某个 UIKit 产品，nav/sidebar 在站壳合并，不动 vue 仓库的 locale；
 // GitHub 交给产品感知组件；指南/组件/API 属于 UIKit 产品内部内容（由文档页分类导航承载），
-// 壳站顶层导航保持中性：首页 / 产品切换 / 解决方案
+// 壳站顶层导航保持中性：首页 / 产品切换 / 社区（下拉直达热门文章、视频教程、开源项目）/ 解决方案
 const rootLocale = {
   ...vueDocs.locale,
   themeConfig: {
     ...vueDocs.locale.themeConfig,
     nav: [
       ...vueDocs.locale.themeConfig.nav.filter((item: { text: string }) => !['GitHub', '指南', '组件', 'API'].includes(item.text)),
+      {
+        text: '社区',
+        items: [
+          { text: '热门文章', link: '/community.html#community-portal-articles', activeMatch: '/community' },
+          { text: '视频教程', link: '/community.html#community-portal-videos', activeMatch: '/community' },
+          { text: '开源项目', link: '/community.html#community-portal-projects', activeMatch: '/community' },
+        ],
+      },
       solutionsDocs.navItem,
     ],
     sidebar: withCollapsibleGroups({

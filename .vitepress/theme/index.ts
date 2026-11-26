@@ -14,6 +14,7 @@ import CommunityDetail from './components/community/CommunityDetail.vue'
 import DemoBlock from './DemoBlock.vue'
 import Layout from './Layout.vue'
 import { locationPageKey, servedPageKey, htmlFallbackPath } from '../support/page-key.mjs'
+import { removeStaleMermaidNodes } from '../support/mermaid-cleanup.mjs'
 import './style.css'
 
 export default {
@@ -55,6 +56,8 @@ export default {
       // SSR 构建期 render 也会触发路由跳转，Node 环境无 window，直接跳过
       if (typeof window === 'undefined')
         return
+      // Mermaid 解析失败会留下 body 末尾的 #dmermaid-* 错误图，SPA 切页不会清理。
+      removeStaleMermaidNodes(document)
       window._hmt?.push(['_trackPageview', to])
     }
 

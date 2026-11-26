@@ -61,3 +61,32 @@ test('portal-level navigation stays neutral: UIKit-internal entries stay out of 
     ['首页', '社区', '解决方案'],
   )
 })
+
+test('uniApp header drops the duplicated categories and promotes the changelog', async () => {
+  const config = await loadSiteConfig()
+  const nav = config.locales.uniapp.themeConfig.nav
+
+  assert.deepEqual(nav.map(item => item.text), ['首页', '更新日志', '社区', '解决方案'])
+  assert.equal(nav.find(item => item.text === '更新日志').link, '/uniapp/guide/changelog')
+  for (const text of ['指南', '页面', '组件', 'API']) {
+    assert.equal(nav.some(item => item.text === text), false, `${text} 已由分类条承担，不应在头部重复`)
+  }
+})
+
+test('uniApp guide sidebar converges the nine manifest groups into the Vue taxonomy', async () => {
+  const config = await loadSiteConfig()
+  const groups = config.locales.uniapp.themeConfig.sidebar['/uniapp/guide/']
+
+  assert.deepEqual(groups.map(group => group.text), [
+    '开始',
+    '功能指南',
+    'AI 接入 Skills',
+    '设计系统',
+    '平台适配',
+    '页面',
+    '组件',
+    'API 与配置',
+    '更新日志',
+  ])
+  assert.deepEqual(groups.at(-1).items, [{ text: '查看更新日志', link: '/uniapp/guide/changelog' }])
+})

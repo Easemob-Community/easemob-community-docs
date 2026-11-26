@@ -38,6 +38,7 @@ whenToUse: When a task affects the visual design, interaction, navigation, code 
 - 代码工作台采用“场景 tabs + 文件树 + 文件路径 + 真实源码 + 复制操作”的完整结构。新增代码展示优先复用 `HomeCodeShowcase` 和 `home-code-examples.ts`，不退化成单一静态 `<pre>`。
 - 示例代码必须可核实，包名、路径和链接不得臆造；不得展示未经验证的 Star、下载量或维护状态。
 - tabs 使用真实 `tablist` / `tab` / `tabpanel` 语义，支持方向键、Home/End、可见焦点和单一活动面板。
+- 平台切换只认 `.vitepress/support/platforms.mjs` 的 key：偏好全局记忆、地址可分享（`?platform=`），非活动面板用 `hidden` + `inert` 保留挂载，目录只反映可见平台；代码组使用 `::: code-group`，每块必须带 `[标题]`。
 - 长命令与源码只在局部滚动容器内横向滚动，不能造成页面级横向溢出。移动端可重排为单列，但不得删掉复制、文件切换或键盘能力。
 
 ## 导航与文档布局

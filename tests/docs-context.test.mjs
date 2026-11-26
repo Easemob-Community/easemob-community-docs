@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import ts from 'typescript'
+import { uniappGuideGroupOrder } from '../.vitepress/support/uniapp-docs-ia.mjs'
 
 async function loadDocsContext() {
   const filename = '.vitepress/theme/docs-context.ts'
@@ -27,15 +28,43 @@ test('docs context resolves the current section without producing one for home p
 
   assert.deepEqual(getDocsSection('components/button.md'), { label: '组件', link: '/components/button' })
   assert.deepEqual(getDocsSection('api/index.md'), { label: 'API', link: '/api/' })
-  assert.deepEqual(getDocsSection('uniapp/guide/components-basic.md'), { label: '组件参考', link: '/uniapp/guide/components' })
-  assert.deepEqual(getDocsSection('uniapp/api/index.md'), { label: 'API 与配置', link: '/uniapp/api/' })
-  assert.deepEqual(getDocsSection('uniapp/api/kit-messages.md'), { label: 'API 与配置', link: '/uniapp/api/' })
-  assert.deepEqual(getDocsSection('uniapp/guide/api-types.md'), { label: 'API 与配置', link: '/uniapp/api/' })
-  assert.deepEqual(getDocsSection('uniapp/guide/screenshots.md'), { label: '界面参考', link: '/uniapp/guide/screenshots' })
-  assert.deepEqual(getDocsSection('uniapp/guide/agent-skills.md'), { label: 'AI 接入 Skills', link: '/uniapp/guide/agent-skills' })
-  assert.deepEqual(getDocsSection('uniapp/guide/skills-integration.md'), { label: 'AI 接入 Skills', link: '/uniapp/guide/agent-skills' })
+  assert.deepEqual(getDocsSection('uniapp/guide/components-basic.md'), { label: '组件', link: '/uniapp/guide/components', sidebarGroups: ['组件'] })
+  assert.deepEqual(getDocsSection('uniapp/api/index.md'), { label: 'API', link: '/uniapp/api/', sidebarGroups: ['API 与配置'] })
+  assert.deepEqual(getDocsSection('uniapp/api/kit-messages.md'), { label: 'API', link: '/uniapp/api/', sidebarGroups: ['API 与配置'] })
+  assert.deepEqual(getDocsSection('uniapp/guide/api-types.md'), { label: 'API', link: '/uniapp/api/', sidebarGroups: ['API 与配置'] })
+  assert.deepEqual(
+    getDocsSection('uniapp/guide/screenshots.md'),
+    { label: '指南', link: '/uniapp/guide/quickstart', sidebarGroups: ['开始', '功能指南', 'AI 接入 Skills', '设计系统', '平台适配', '更新日志'] },
+  )
+  assert.equal(getDocsSection('uniapp/guide/agent-skills.md').label, '指南')
+  assert.equal(getDocsSection('uniapp/guide/skills-integration.md').label, '指南')
+  assert.equal(getDocsSection('uniapp/guide/changelog.md').label, '指南')
   assert.equal(getDocsSection('index.md'), undefined)
   assert.equal(getDocsSection('uniapp/index.md'), undefined)
+})
+
+test('every uniApp page lands in exactly one of the four categories', async () => {
+  const { getDocsSection } = await loadDocsContext()
+
+  const pages = [
+    'quickstart', 'concepts', 'agent-skills', 'skills-integration', 'skills-conversation-chat',
+    'skills-contacts-groups', 'skills-business-extension', 'skills-ai-stream', 'skills-theme-i18n',
+    'skills-mp-subpackage', 'skills-troubleshooting', 'pages-conversation', 'pages-chat',
+    'pages-chat-info', 'pages-contacts', 'pages-groups', 'components', 'components-basic',
+    'components-conversation', 'components-chat', 'components-contact', 'api-kit', 'api-types',
+    'config', 'messaging', 'theme-i18n', 'design-tokens', 'styling', 'platform', 'faq',
+    'multi-scenario', 'ai-stream', 'weapp-sdk-subpackage', 'on-demand', 'harmony-realdevice-run',
+    'screenshots', 'demo', 'changelog',
+  ]
+
+  for (const page of pages) {
+    const section = getDocsSection(`uniapp/guide/${page}.md`)
+    assert.ok(section, `uniapp/guide/${page}.md 必须归属一个分类`)
+    assert.ok(['指南', '页面', '组件', 'API'].includes(section.label), `${page} 落到了未知分类 ${section.label}`)
+  }
+
+  for (const page of ['index', 'components', 'composables', 'utils', 'kit-messages'])
+    assert.equal(getDocsSection(`uniapp/api/${page}.md`).label, 'API')
 })
 
 test('docs section navigation shares ordered categories across products', async () => {
@@ -45,7 +74,11 @@ test('docs section navigation shares ordered categories across products', async 
   assert.deepEqual(getDocsSectionNav('api/index.md').map(item => item.label), ['指南', '组件', 'API'])
   assert.deepEqual(
     getDocsSectionNav('uniapp/guide/components-basic.md').map(item => item.label),
-    ['开始', 'AI 接入 Skills', '页面指南', '组件参考', 'API 与配置', '设计与运行', '进阶接入', '示例与版本', '界面参考'],
+    ['指南', '页面', '组件', 'API'],
+  )
+  assert.deepEqual(
+    getDocsSectionNav('uniapp/guide/quickstart.md').map(item => item.label),
+    ['指南', '页面', '组件', 'API'],
   )
   assert.deepEqual(
     getDocsSectionNav('solutions/customer-service/index.md').map(item => item.label),
@@ -88,4 +121,15 @@ test('repository links follow the current documentation product', async () => {
   assert.equal(getProductRepository('components/button.md'), 'https://github.com/Easemob-Community/easemob-uikit-vue')
   assert.equal(getProductRepository('uniapp/index.md'), 'https://github.com/Easemob-Community/easemob-uikit-uniapp')
   assert.equal(getProductRepository('uniapp/guide/quickstart.md'), 'https://github.com/Easemob-Community/easemob-uikit-uniapp')
+})
+
+test('uniApp categories only reference sidebar groups the shell actually renders', async () => {
+  const { getDocsSection } = await loadDocsContext()
+
+  for (const page of ['uniapp/guide/quickstart.md', 'uniapp/guide/pages-chat.md', 'uniapp/guide/components.md', 'uniapp/api/index.md']) {
+    const section = getDocsSection(page)
+    assert.ok(section.sidebarGroups?.length, `${page} 必须声明 sidebarGroups`)
+    for (const label of section.sidebarGroups)
+      assert.ok(uniappGuideGroupOrder.includes(label), `${page} 引用了未登记的分组「${label}」`)
+  }
 })

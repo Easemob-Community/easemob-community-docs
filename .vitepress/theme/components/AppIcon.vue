@@ -1,5 +1,5 @@
 <script setup lang="ts">
-export type AppIconName = 'terminal' | 'code' | 'component' | 'folder' | 'file' | 'copy' | 'arrow-right' | 'arrow-up-right' | 'layers' | 'mobile' | 'github' | 'package' | 'rocket' | 'message' | 'users' | 'book' | 'check' | 'sparkles' | 'play'
+export type AppIconName = 'terminal' | 'code' | 'component' | 'folder' | 'file' | 'copy' | 'arrow-right' | 'arrow-up-right' | 'layers' | 'mobile' | 'github' | 'package' | 'rocket' | 'message' | 'users' | 'book' | 'check' | 'sparkles' | 'play' | 'palette' | 'moon'
 
 defineProps<{
   name: AppIconName
@@ -76,6 +76,13 @@ defineProps<{
     </template>
     <template v-else-if="name === 'play'">
       <path d="M8 5.5v13a1 1 0 0 0 1.52.86l10.2-6.5a1 1 0 0 0 0-1.72L9.52 4.64A1 1 0 0 0 8 5.5Z" />
+    </template>
+    <template v-else-if="name === 'palette'">
+      <path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 2.5-2.5c0-1.5-1.2-2.5-2.5-2.5H12a1.5 1.5 0 0 1 0-3h4a4 4 0 0 0 4-4c0-3.3-3.6-6-8-6Z" />
+      <circle cx="7.5" cy="10.5" r="1" /><circle cx="9.5" cy="6.5" r="1" /><circle cx="14.5" cy="6.5" r="1" />
+    </template>
+    <template v-else-if="name === 'moon'">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
     </template>
   </svg>
 </template>

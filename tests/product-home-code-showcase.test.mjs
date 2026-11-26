@@ -79,7 +79,7 @@ test('uniapp showcase renders its own scenario tabs, folder and verified source'
   assert.equal(html.match(/role="tab"/g)?.length, 3)
   assert.match(html, /<span>uniapp-uikit<\/span>/)
   assert.match(html, /uniapp-uikit \/ Terminal/)
-  assert.match(html, /npm install easemob-websdk@5\.1\.3/)
+  assert.match(html, /npm install easemob-websdk@5\.2\.0/)
   assert.match(html, /复制代码/)
 })
 
@@ -91,8 +91,8 @@ test('product example data matches the uniapp quickstart source of truth', async
   const config = flatten(uniappHomeShowcase.examples[1])
   const init = flatten(uniappHomeShowcase.examples[2])
 
-  assert.match(install, /npm install easemob-websdk@5\.1\.3/)
-  assert.ok(quickstart.includes('npm install easemob-websdk@5.1.3'))
+  assert.match(install, /npm install easemob-websdk@5\.2\.0/)
+  assert.ok(quickstart.includes('npm install easemob-websdk@5.2.0'))
   assert.match(config, /\^em-\(\[a-z-\]\+\)-page\$/)
   assert.ok(quickstart.includes('"^em-([a-z-]+)-page$"'))
   assert.match(config, /@\/uni_modules\/easemob-uikit-uni\/components\/pages\/em-\$1-page\/em-\$1-page\.vue/)
@@ -114,21 +114,22 @@ test('vue home showcase reuses the verified community examples', async () => {
   assert.match(html, /pnpm add @easemob-community\/uikit-im @easemob-community\/uikit-sdk-websdk5 pinia vue/)
 })
 
-test('Layout wires the code showcase into product home hero image slot by route', () => {
-  const source = readFileSync(new URL('../.vitepress/theme/Layout.vue', import.meta.url), 'utf8')
+test('ProductHome mounts the route-specific code showcase in its own hero', () => {
+  const layout = readFileSync(new URL('../.vitepress/theme/Layout.vue', import.meta.url), 'utf8')
+  const productHome = readFileSync(new URL('../.vitepress/theme/components/home/ProductHome.vue', import.meta.url), 'utf8')
 
-  assert.match(source, /page\.value\.relativePath === 'vue\/index\.md'/)
-  assert.match(source, /page\.value\.relativePath === 'uniapp\/index\.md'/)
-  assert.match(source, /#home-hero-image/)
-  assert.match(source, /<HomeCodeShowcase v-bind="productHomeShowcase" \/>/)
-  assert.match(source, /site-shell--product-home/)
+  assert.match(layout, /page\.value\.relativePath === 'vue\/index\.md'/)
+  assert.match(layout, /page\.value\.relativePath === 'uniapp\/index\.md'/)
+  assert.match(layout, /<ProductHome v-else-if="isProductHome" :product="productHomeKey" \/>/)
+  assert.doesNotMatch(layout, /home-hero-image/)
+  assert.match(productHome, /<HomeCodeShowcase v-bind="showcase" \/>/)
+  assert.match(productHome, /product === 'uniapp' \? uniappHomeShowcase : vueHomeShowcase/)
 })
 
-test('Layout overrides relax the VPHero image container for the workbench', () => {
+test('product home no longer depends on the VitePress VPHero image container', () => {
   const descriptor = parse(readFileSync(new URL('../.vitepress/theme/Layout.vue', import.meta.url), 'utf8'), { filename: 'Layout.vue' }).descriptor
   const style = descriptor.styles.map(block => block.content).join('\n')
 
-  assert.match(style, /\.site-shell--product-home\s+\.home-layout\s+:deep\(\.VPHero \.image\)[\s\S]*order:\s*2[\s\S]*width:\s*100%/)
-  assert.match(style, /\.site-shell--product-home\s+\.home-layout\s+:deep\(\.VPHero \.image-container\)[\s\S]*transform:\s*none/)
-  assert.match(style, /\.site-shell--product-home\s+\.home-layout\s+:deep\(\.VPHero \.image-bg\)[\s\S]*display:\s*none/)
+  assert.doesNotMatch(style, /VPHero/)
+  assert.match(style, /\.home-layout\s+:deep\(\.VPContent\)\s*\{[^}]*padding-top:\s*0/s)
 })

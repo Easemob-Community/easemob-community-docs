@@ -5,7 +5,7 @@ import DocsRepoLinks from '../DocsRepoLinks.vue'
 import DocsTocItem from './DocsTocItem.vue'
 import { useDocsToc } from '../../composables/use-docs-toc'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   drawer?: boolean
 }>(), {
   drawer: false,
@@ -24,7 +24,7 @@ const title = computed(() => {
 })
 
 function onNavigate(link: string) {
-  if (!drawer) {
+  if (!props.drawer) {
     const id = decodeURIComponent(link.slice(1))
     document.getElementById(id)?.focus({ preventScroll: true })
   }

@@ -23,7 +23,8 @@ async function loadNavigation() {
 
 const groups = [
   { text: '开始', items: [{ text: '快速开始', link: '/uniapp/guide/quickstart' }] },
-  { text: '页面指南', items: [{ text: '聊天页', link: '/uniapp/guide/pages-chat' }] },
+  { text: '页面', items: [{ text: '聊天页', link: '/uniapp/guide/pages-chat' }] },
+  { text: '更新日志', items: [{ text: '查看更新日志', link: '/uniapp/guide/changelog' }] },
   { text: '智能客服（客户全场景方案）', items: [{ text: '方案总览', link: '/solutions/customer-service/' }] },
 ]
 
@@ -35,9 +36,21 @@ test('IM keeps the sidebar already scoped to its current documentation tree', as
 test('uniApp returns only the current category pages', async () => {
   const { resolveSectionSidebar } = await loadNavigation()
   assert.deepEqual(
-    resolveSectionSidebar(groups, { label: '页面指南', link: '/uniapp/guide/pages-conversation' }, 'uniapp'),
+    resolveSectionSidebar(groups, { label: '页面', link: '/uniapp/guide/pages-conversation', sidebarGroups: ['页面'] }, 'uniapp'),
     [{ text: '聊天页', link: '/uniapp/guide/pages-chat' }],
   )
+})
+
+test('a category spanning several groups keeps the group headings so 更新日志 stays visible', async () => {
+  const { resolveSectionSidebar } = await loadNavigation()
+  const sidebar = resolveSectionSidebar(groups, {
+    label: '指南',
+    link: '/uniapp/guide/quickstart',
+    sidebarGroups: ['开始', '更新日志'],
+  }, 'uniapp')
+
+  assert.deepEqual(sidebar.map(item => item.text), ['开始', '更新日志'])
+  assert.deepEqual(sidebar[1].items, [{ text: '查看更新日志', link: '/uniapp/guide/changelog' }])
 })
 
 test('solutions uses its explicit sidebar group and unknown sections fail closed', async () => {

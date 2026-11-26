@@ -8,6 +8,11 @@
   line-height: 1.75;
 }
 
+/* 深链与目录跳转时给双层吸顶头留出空间；--docs-header-total 在带分类栏时为 64 + 48。 */
+.vp-doc :where(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(var(--docs-header-total, 64px) + 12px);
+}
+
 .vp-doc h1,
 .vp-doc h2,
 .vp-doc h3 {

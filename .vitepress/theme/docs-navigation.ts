@@ -10,10 +10,19 @@ export function resolveSectionSidebar(
   if (!section || product === 'portal') return []
   if (product === 'im') return [...groups]
 
-  const groupLabel = section.sidebarGroup ?? section.label
-  const group = groups.find(item => item.text === groupLabel)
-  if (!group) return []
-  return group.items ? [...group.items] : group.link ? [group] : []
+  const labels = section.sidebarGroups?.length
+    ? section.sidebarGroups
+    : [section.sidebarGroup ?? section.label]
+  const matched = groups.filter(item => labels.includes(item.text))
+  if (matched.length === 0) return []
+
+  // 单组分类直接铺开条目（solutions 方案、uniApp 页面/组件/API）；
+  // 跨组分类保留分组标题，否则 20+ 条平铺会重新变成一锅粥。
+  if (matched.length === 1) {
+    const [group] = matched
+    return group.items ? [...group.items] : group.link ? [group] : []
+  }
+  return matched.map(item => ({ ...item }))
 }
 
 function normalizePath(value: string): string {
@@ -27,6 +36,62 @@ function normalizePath(value: string): string {
 export function isDocsNavActive(relativePath: string, link: string | undefined): boolean {
   if (!link || /^[a-z][a-z\d+.-]*:/i.test(link)) return false
   return normalizePath(relativePath) === normalizePath(link)
+}
+
+function normalizeHashValue(value: string | undefined): string {
+  if (!value) return ''
+  try {
+    return decodeURIComponent(value)
+  }
+  catch {
+    return value
+  }
+}
+
+function getLinkHash(link: string | undefined): string {
+  if (!link) return ''
+  const index = link.indexOf('#')
+  return index < 0 ? '' : normalizeHashValue(link.slice(index))
+}
+
+export interface NavActiveContext {
+  relativePath: string
+  routePath: string
+  hash?: string
+}
+
+/**
+ * 顶部导航的选中判定。
+ *
+ * 同一个页面可以有多个 hash 入口（社区下拉就是三个锚点），因此含 hash 的链接
+ * 必须同时满足「属于当前页面」和「hash 命中」，否则会在 /community.html 上
+ * 三项同时高亮。分组只要有子项属于当前页面就高亮，让「社区」在社区页保持选中。
+ */
+export function isNavItemActive(
+  item: DefaultTheme.NavItem,
+  context: NavActiveContext,
+): boolean {
+  if ('items' in item) {
+    return item.items.some((child) => {
+      const link = 'link' in child ? child.link : undefined
+      if (isDocsNavActive(context.relativePath, link)) return true
+      // 子项声明的 activeMatch 只用于点亮父级分组（例如社区下拉在 /community 下保持选中）。
+      if (child.activeMatch && new RegExp(child.activeMatch).test(context.routePath)) return true
+      return isNavItemActive(child, context)
+    })
+  }
+
+  const link = 'link' in item ? item.link : undefined
+  const linkHash = getLinkHash(link)
+  const currentHash = normalizeHashValue(context.hash)
+
+  if (linkHash)
+    return isDocsNavActive(context.relativePath, link) && linkHash === currentHash
+
+  if (item.activeMatch)
+    return new RegExp(item.activeMatch).test(context.routePath)
+
+  return isDocsNavActive(context.relativePath, link)
 }
 
 const routeIcons: Readonly<Record<string, AppIconName>> = {

@@ -14,6 +14,7 @@
 @import './styles/content.css';
 @import './styles/motion.css';
 @import './styles/home.css';
+@import './styles/product-home.css';
 
 /* ========== 暗色切换过渡（View Transitions） ========== */
 /* 浅色/深色 root 切换时禁用默认交叉淡入（白闪），改由 Layout.vue 的圆形扩散接管。 */

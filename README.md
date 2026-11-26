@@ -39,7 +39,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` 先生成 Vue API / changelog，再同步到 `.content/` 并启动 VitePress。修改源仓库文档后重新运行 `pnpm dev`；不要在同步或构建期间保留 preview 进程，因为同步会重建 `.content/`。
+`pnpm dev` 先生成 Vue API / changelog，再同步到 `.content/` 并启动 VitePress。修改源仓库文档后重新运行 `pnpm dev`；不要在同步或构建期间保留 preview 进程，因为同步会重建 `.content/`。dev 运行期间要验证构建产物，用 `npx vitepress build .content`（只构建、不重跑 `content:sync`），否则 `pnpm build` 会删掉 `.content`，正在运行的 dev server 会失去站点配置、退回 VitePress 默认主题。
 
 ```bash
 pnpm test       # 内容同步、路径安全与公开边界测试
@@ -66,6 +66,49 @@ pnpm preview    # 预览 .content/.vitepress/dist
 新增公开页面时，同时登记 `entries` 和 sidebar；解决方案本地页面还应设置对应仓库的 `editUrlBase`。uniApp 不允许直接同步整个 `docs/` 目录。
 
 VitePress 会序列化 `editLink.pattern` 函数，因此函数必须自包含，不能引用 manifest 外部变量。
+
+## 平台与代码组书写约定
+
+平台切换由站壳组件 `<UniAppPlatformTabs>` 提供，平台 key 以 `.vitepress/support/platforms.mjs` 为准（当前为 `android`、`harmony`）。每个平台一个具名插槽，至少两个；平台块必须位于页面顶层，不能嵌套在列表、引用或另一个平台块里：
+
+````md
+<UniAppPlatformTabs>
+<template #android>
+...Android 专属内容...
+</template>
+<template #harmony>
+...HarmonyOS 专属内容...
+</template>
+</UniAppPlatformTabs>
+````
+
+- `platforms="android,harmony"` 可省略；显式声明时必须与 slot 一一对应，未知、重复或缺失的平台会让构建失败。
+- 选择会写入地址 `?platform=<key>` 并记忆；非活动面板保留在 DOM（`hidden` + `inert`），目录只显示当前平台可见的标题。
+- 代码组使用 VitePress 原生 `::: code-group`，组内每个代码块都必须带 `[标题]`：
+
+````md
+::: code-group
+
+```bash [npm]
+npm install
+```
+
+```bash [pnpm]
+pnpm add
+```
+
+:::
+````
+
+平台与代码组规则由 `scripts/platform-authoring.mjs` 校验，`pnpm content:check` 与 `pnpm build` 都会执行；错误信息统一为 `file:line message`。
+
+## 搜索与目录
+
+站内搜索是 VitePress 本地搜索（MiniSearch）。默认分词只按空格和标点切分，一整句中文会成为一个超长 token，导致“网络重连”“发送失败”这类词搜不到；`.vitepress/support/search-tokenizer.mjs` 因此把 CJK 连续片段切成相邻二字组合（单字片段保留单字），英文/数字仍按原规则切分并转小写。该函数会被 `serializeFunctions` 序列化进浏览器，函数体必须自包含（不能引用模块作用域常量）；索引侧和查询侧共用同一个函数，改完后要重新构建才会生成新索引。
+
+配置项的可发现性依赖标题层级：`outline.level` 是 `[2, 4]`，生成式 API 里每个配置项的 `#### config.*` 会出现在“本页目录”里。新写的配置说明如果只放在表格行里（没有 H4），目录里就没有入口，只能靠搜索命中整个小节；行数多的大表格建议像 `components/message-list` 那样给每个配置项一个 H4 小节。
+
+已知边界：搜索索引只覆盖 Markdown 页面。`/community/*` 详情页的正文由 `<CommunityDetail>` 在客户端渲染（页面源文件只有 frontmatter 和组件标签），所以社区文章、视频、项目的正文不在索引里，目前只能从社区门户进入。
 
 ## 发布
 

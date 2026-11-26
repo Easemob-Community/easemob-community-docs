@@ -2,7 +2,7 @@
 import type { DefaultTheme } from 'vitepress/theme'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, useRoute } from 'vitepress'
-import { isDocsNavActive } from '../../composables/use-docs-navigation'
+import { isNavItemActive } from '../../docs-navigation'
 
 withDefaults(defineProps<{
   items: readonly DefaultTheme.NavItem[]
@@ -16,11 +16,19 @@ const route = useRoute()
 const { page } = useData()
 const root = ref<HTMLElement>()
 const openIndex = ref<number | null>(null)
+const currentHash = ref(route.hash)
 
 function isItemActive(item: DefaultTheme.NavItem): boolean {
-  if ('items' in item) return item.items.some(isItemActive)
-  if (item.activeMatch) return new RegExp(item.activeMatch).test(route.path)
-  return isDocsNavActive(page.value.relativePath, item.link)
+  return isNavItemActive(item, {
+    relativePath: page.value.relativePath,
+    routePath: route.path,
+    hash: currentHash.value,
+  })
+}
+
+function syncHash() {
+  if (typeof window !== 'undefined')
+    currentHash.value = window.location.hash
 }
 
 function toggleGroup(index: number) {
@@ -42,16 +50,24 @@ function onKeydown(event: KeyboardEvent) {
 
 watch(() => route.path, () => {
   openIndex.value = null
+  syncHash()
+})
+
+watch(() => route.hash, (value) => {
+  currentHash.value = value
 })
 
 onMounted(() => {
+  syncHash()
   document.addEventListener('pointerdown', onPointerDown)
   document.addEventListener('keydown', onKeydown)
+  window.addEventListener('hashchange', syncHash)
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onPointerDown)
   document.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('hashchange', syncHash)
 })
 </script>
 

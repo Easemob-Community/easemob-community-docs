@@ -4,7 +4,9 @@ import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import type { HeadConfig } from 'vitepress'
 import { withCollapsibleGroups } from './support/sidebar'
+import { tokenizeDocsText } from './support/search-tokenizer.mjs'
 import { withAccessibleTables } from './support/table-wrapper.mjs'
+import { buildUniappGuideSidebar } from './support/uniapp-docs-ia.mjs'
 
 const BAIDU_TONGJI_ID = 'fe4106b5ec311f704294a641def7bbb3'
 const vueRoot = resolve(process.cwd(), process.env.VUE_UIKIT_ROOT || '../easemob-uikit-vue')
@@ -71,6 +73,20 @@ const rootLocale = {
   },
 }
 
+// uniApp 顶部导航不再重复「指南 / 页面 / 组件 / API」——分类条已经承担这段导航，
+// 让出的位置给更新日志（与 Vue 指南侧边栏里的更新日志一致，但更早出现），
+// 并补齐社区 / 解决方案，让两个产品站的头部保持同一套入口秩序。
+const uniappNav = [
+  ...uniappDocs.locale.themeConfig.nav.filter((item: { text: string }) => item.text === '首页'),
+  { text: '更新日志', link: '/uniapp/guide/changelog', activeMatch: '^/uniapp/guide/changelog' },
+  ...rootLocale.themeConfig.nav.filter((item: { text: string }) => ['社区', '解决方案'].includes(item.text)),
+]
+// 9 个源分组收敛为与 Vue 同构的层级，更新日志从「示例与版本」里独立出来常驻侧边栏。
+const uniappSidebar = {
+  ...uniappDocs.locale.themeConfig.sidebar,
+  '/uniapp/guide/': buildUniappGuideSidebar(uniappDocs.locale.themeConfig.sidebar['/uniapp/guide/']),
+}
+
 const config = withMermaid(defineConfig({
   lang: 'zh-CN',
   title: '环信开发者社区文档站',
@@ -122,8 +138,8 @@ const config = withMermaid(defineConfig({
       ...uniappDocs.locale,
       themeConfig: {
         ...uniappDocs.locale.themeConfig,
-        nav: uniappDocs.locale.themeConfig.nav.filter((item: { text: string }) => item.text !== 'GitHub'),
-        sidebar: withCollapsibleGroups(uniappDocs.locale.themeConfig.sidebar),
+        nav: uniappNav,
+        sidebar: withCollapsibleGroups(uniappSidebar),
       },
     },
   },
@@ -132,7 +148,9 @@ const config = withMermaid(defineConfig({
     logo: { light: '/logo-light.png', dark: '/logo-dark.png' },
     siteTitle: '环信开发者社区文档站',
     outline: {
-      level: [2, 3],
+      // 生成式 API 里的每个配置项都是 H4（如 `#### config.input.mention`），
+      // 只到 H3 会让“按配置项定位”只能靠滚动；站内只有 7 个页面用到 H4，整体开销很小。
+      level: [2, 4],
       label: '本页目录',
     },
     docFooter: {
@@ -153,6 +171,13 @@ const config = withMermaid(defineConfig({
     search: {
       provider: 'local',
       options: {
+        // 默认分词按空格/标点切分，中文长句会整体成为一个 token，导致中文词搜不到；
+        // 换成 CJK 二字组合分词（见 support/search-tokenizer.mjs），索引侧与查询侧共用。
+        miniSearch: {
+          options: {
+            tokenize: tokenizeDocsText,
+          },
+        },
         translations: {
           button: {
             buttonText: '搜索文档',

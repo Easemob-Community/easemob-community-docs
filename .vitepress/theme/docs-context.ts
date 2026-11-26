@@ -14,6 +14,8 @@ export interface DocsSection {
   label: string
   link: string
   sidebarGroup?: string
+  /** 一个分类可以覆盖多个侧边栏分组（uniApp「指南」= 开始 + 功能指南 + … + 更新日志）。 */
+  sidebarGroups?: readonly string[]
 }
 
 export interface DocsSectionNavItem extends DocsSection {
@@ -62,6 +64,20 @@ export function getDocsContributionUrl<Page extends { relativePath: string, file
 const uniappGuidePage = (relativePath: string) =>
   relativePath.startsWith('uniapp/guide/') ? relativePath.slice('uniapp/guide/'.length) : ''
 
+// 页面 / 组件 / API 各自成树，分别对应顶部「页面 / 组件 / API」；其余 guide 页面都归入「指南」。
+const uniappGuideTopic = (relativePath: string) => {
+  const page = uniappGuidePage(relativePath)
+  if (!page) return false
+  return !/^(?:pages-|components|api-|config\.|messaging\.)/.test(page)
+}
+
+const uniappApiPage = (relativePath: string) =>
+  relativePath.startsWith('uniapp/api/') || /^(?:api-|config\.|messaging\.)/.test(uniappGuidePage(relativePath))
+
+// 分组名与 .vitepress/support/uniapp-docs-ia.mjs 的 uniappGuideGroupOrder 对应：
+// 指南一次铺开六组，更新日志因此始终可见（与 Vue 指南侧边栏一致）。
+const uniappGuideGroups = ['开始', '功能指南', 'AI 接入 Skills', '设计系统', '平台适配', '更新日志'] as const
+
 const docsSectionNavigation: Readonly<Record<Exclude<ProductKey, 'portal'>, readonly DocsSectionNavItem[]>> = {
   im: [
     { label: '指南', link: '/guide/quickstart', icon: 'book', match: path => path.startsWith('guide/') },
@@ -69,15 +85,10 @@ const docsSectionNavigation: Readonly<Record<Exclude<ProductKey, 'portal'>, read
     { label: 'API', link: '/api/', icon: 'code', match: path => path.startsWith('api/') },
   ],
   uniapp: [
-    { label: '开始', link: '/uniapp/guide/quickstart', icon: 'rocket', match: path => /^(quickstart|concepts)\.md$/.test(uniappGuidePage(path)) },
-    { label: 'AI 接入 Skills', link: '/uniapp/guide/agent-skills', icon: 'sparkles', match: path => /^(agent-skills|skills-).*\.md$/.test(uniappGuidePage(path)) },
-    { label: '页面指南', link: '/uniapp/guide/pages-conversation', icon: 'book', match: path => uniappGuidePage(path).startsWith('pages-') },
-    { label: '组件参考', link: '/uniapp/guide/components', icon: 'component', match: path => uniappGuidePage(path).startsWith('components') },
-    { label: 'API 与配置', link: '/uniapp/api/', icon: 'code', match: path => path.startsWith('uniapp/api/') || /^(api-|config\.|messaging\.)/.test(uniappGuidePage(path)) },
-    { label: '设计与运行', link: '/uniapp/guide/theme-i18n', icon: 'sparkles', match: path => /^(theme-i18n|design-tokens|styling|platform|faq)\.md$/.test(uniappGuidePage(path)) },
-    { label: '进阶接入', link: '/uniapp/guide/multi-scenario', icon: 'layers', match: path => /^(multi-scenario|ai-stream|weapp-sdk-subpackage|on-demand|harmony-realdevice-run)\.md$/.test(uniappGuidePage(path)) },
-    { label: '示例与版本', link: '/uniapp/guide/demo', icon: 'package', match: path => /^(demo|changelog)\.md$/.test(uniappGuidePage(path)) },
-    { label: '界面参考', link: '/uniapp/guide/screenshots', icon: 'file', match: path => uniappGuidePage(path) === 'screenshots.md' },
+    { label: '指南', link: '/uniapp/guide/quickstart', icon: 'book', match: uniappGuideTopic, sidebarGroups: uniappGuideGroups },
+    { label: '页面', link: '/uniapp/guide/pages-conversation', icon: 'file', match: path => uniappGuidePage(path).startsWith('pages-'), sidebarGroups: ['页面'] },
+    { label: '组件', link: '/uniapp/guide/components', icon: 'component', match: path => uniappGuidePage(path).startsWith('components'), sidebarGroups: ['组件'] },
+    { label: 'API', link: '/uniapp/api/', icon: 'code', match: uniappApiPage, sidebarGroups: ['API 与配置'] },
   ],
   solutions: [
     { label: '总览', link: '/solutions/', icon: 'layers', sidebarGroup: '解决方案总览', match: path => path === 'solutions/index.md' },
@@ -101,6 +112,7 @@ export function getDocsSection(relativePath: string): DocsSection | undefined {
         label: section.label,
         link: section.link,
         ...(section.sidebarGroup ? { sidebarGroup: section.sidebarGroup } : {}),
+        ...(section.sidebarGroups ? { sidebarGroups: section.sidebarGroups } : {}),
       }
     : undefined
 }

@@ -7,14 +7,18 @@ import DocsHeroInfo from './components/DocsHeroInfo.vue'
 import CheckUpdates from './components/CheckUpdates.vue'
 import BackToTop from './components/BackToTop.vue'
 import CommunityHome from './components/home/CommunityHome.vue'
-import HomeCodeShowcase from './components/home/HomeCodeShowcase.vue'
-import { uniappHomeShowcase, vueHomeShowcase } from './components/home/product-code-examples'
+import ProductHome from './components/home/ProductHome.vue'
 import SiteHeader from './components/navigation/SiteHeader.vue'
 import DocsLayout from './components/navigation/DocsLayout.vue'
 import { getDocsSectionNav } from './docs-context'
+import { useCodeGroupSync } from './composables/use-code-group-sync'
 
 const { Layout } = DefaultTheme
 const { isDark, page, frontmatter } = useData()
+
+// 同页同 label 集合的代码组共享选择；只在客户端挂载后绑定，SSR 无副作用。
+useCodeGroupSync()
+
 const version = import.meta.env.EASEMOB_UIKIT_VERSION
 const chatroomVersion = import.meta.env.EASEMOB_UIKIT_CHATROOM_VERSION
 const uniappVersion = import.meta.env.EASEMOB_UIKIT_UNIAPP_VERSION
@@ -24,11 +28,11 @@ const isDocsLayout = computed(() => frontmatter.value.layout !== 'home' && !isPo
 const hasDocsCategories = computed(() => (
   isDocsLayout.value && getDocsSectionNav(page.value.relativePath).length > 0
 ))
-const productHomeShowcase = computed(() => {
-  if (page.value.relativePath === 'vue/index.md') return vueHomeShowcase
-  if (page.value.relativePath === 'uniapp/index.md') return uniappHomeShowcase
-  return undefined
-})
+// 产品首页（Vue / uniApp）与社区首页共用一套版式：不再走 VitePress 默认 hero + features
+const productHomeKey = computed(() => page.value.relativePath === 'uniapp/index.md' ? 'uniapp' : 'vue')
+const isProductHome = computed(() => (
+  page.value.relativePath === 'vue/index.md' || page.value.relativePath === 'uniapp/index.md'
+))
 
 watch(
   isDark,
@@ -79,19 +83,17 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: { clientX: numbe
   <div
     v-else
     class="site-shell"
-    :class="[frontmatter.pageClass, { 'site-shell--with-categories': hasDocsCategories, 'site-shell--product-home': productHomeShowcase }]"
+    :class="[frontmatter.pageClass, { 'site-shell--with-categories': hasDocsCategories, 'site-shell--product-home': isProductHome }]"
   >
-    <a v-if="isDocsLayout || isPortalPage" class="site-shell__skip" href="#doc-content">跳到正文</a>
+    <a v-if="isDocsLayout || isPortalPage || isProductHome" class="site-shell__skip" href="#doc-content">跳到正文</a>
     <SiteHeader />
     <div v-if="isPortalPage" class="portal-page"><Content /></div>
+    <ProductHome v-else-if="isProductHome" :product="productHomeKey" />
     <DocsLayout v-else-if="isDocsLayout">
       <template #doc-before><DocsBreadcrumb /></template>
     </DocsLayout>
     <Layout v-else class="home-layout">
       <template v-if="isCommunityHome" #home-hero-before><CommunityHome /></template>
-      <template v-if="productHomeShowcase" #home-hero-image>
-        <HomeCodeShowcase v-bind="productHomeShowcase" />
-      </template>
       <template #home-hero-info>
         <DocsHeroInfo
           :name="frontmatter.hero?.name"
@@ -144,24 +146,6 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: { clientX: numbe
 
 .home-layout :deep(.VPContent) {
   padding-top: 0;
-}
-
-/* 产品首页 hero 右侧为代码工作台：放开默认固定正方形截图容器 */
-.site-shell--product-home .home-layout :deep(.VPHero .image) {
-  order: 2;
-  margin: 0;
-  width: 100%;
-}
-
-.site-shell--product-home .home-layout :deep(.VPHero .image-container) {
-  width: 100%;
-  height: auto;
-  min-height: 100%;
-  transform: none;
-}
-
-.site-shell--product-home .home-layout :deep(.VPHero .image-bg) {
-  display: none;
 }
 
 @media (max-width: 1023px) {

@@ -134,3 +134,16 @@ test('toc styles provide a circuit track, moving marker and mobile drawer fallba
   assert.match(css, /border-top:\s*1px dashed/)
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/)
 })
+
+test('outline reaches generated API config items (H4)', () => {
+  const config = read('.vitepress/config.ts')
+  assert.match(config, /level: \[2, 4\]/)
+})
+
+test('toc reads the drawer prop through props so navigate reaches the drawer', () => {
+  const source = read('.vitepress/theme/components/navigation/DocsToc.vue')
+
+  assert.match(source, /const props = withDefaults\(defineProps/)
+  assert.match(source, /if \(!props\.drawer\)/)
+  assert.doesNotMatch(source, /if \(!drawer\)/)
+})

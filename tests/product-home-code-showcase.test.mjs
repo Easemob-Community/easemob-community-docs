@@ -79,7 +79,7 @@ test('uniapp showcase renders its own scenario tabs, folder and verified source'
   assert.equal(html.match(/role="tab"/g)?.length, 3)
   assert.match(html, /<span>uniapp-uikit<\/span>/)
   assert.match(html, /uniapp-uikit \/ Terminal/)
-  assert.match(html, /npm install easemob-websdk@5\.2\.0/)
+  assert.match(html, /npm install easemob-websdk@5\.2\.1/)
   assert.match(html, /复制代码/)
 })
 
@@ -91,8 +91,8 @@ test('product example data matches the uniapp quickstart source of truth', async
   const config = flatten(uniappHomeShowcase.examples[1])
   const init = flatten(uniappHomeShowcase.examples[2])
 
-  assert.match(install, /npm install easemob-websdk@5\.2\.0/)
-  assert.ok(quickstart.includes('npm install easemob-websdk@5.2.0'))
+  assert.match(install, /npm install easemob-websdk@5\.2\.1/)
+  assert.ok(quickstart.includes('npm install easemob-websdk@5.2.1'))
   assert.match(config, /\^em-\(\[a-z-\]\+\)-page\$/)
   assert.ok(quickstart.includes('"^em-([a-z-]+)-page$"'))
   assert.match(config, /@\/uni_modules\/easemob-uikit-uni\/components\/pages\/em-\$1-page\/em-\$1-page\.vue/)

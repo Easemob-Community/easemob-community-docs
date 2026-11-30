@@ -30,7 +30,7 @@ export const uniappHomeShowcase: ProductHomeShowcase = {
           language: 'bash',
           lines: [
             [token('# 安装 SDK（版本精确锁定），并把 UIKit 插件放入 uni_modules/', 'comment')],
-            [token('npm install easemob-websdk@5.2.0', 'value')],
+            [token('npm install easemob-websdk@5.2.1', 'value')],
             [],
             [token('# 插件市场导入，或拷贝仓库中的 uni_modules/easemob-uikit-uni', 'comment')],
           ],

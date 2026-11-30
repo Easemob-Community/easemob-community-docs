@@ -51,7 +51,7 @@ export const productHomeCopy: Record<ProductHomeKey, ProductHomeCopy> = {
   uniapp: {
     badge: 'uni-app x · 蒸汽模式 · 五端统一',
     signals: ['Android', 'iOS', '鸿蒙', 'H5', '微信小程序'],
-    installCommand: 'npm install easemob-websdk@5.2.0',
+    installCommand: 'npm install easemob-websdk@5.2.1',
     featureIcons: ['mobile', 'message', 'layers', 'sparkles'],
     capabilities: {
       eyebrow: 'Multi-platform UI kit',

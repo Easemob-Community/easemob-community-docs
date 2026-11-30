@@ -148,7 +148,7 @@ test('uniapp product home swaps signals, install command and four capabilities',
   assert.equal(html.match(/class="product-capability home-reveal"/g)?.length, 4)
   for (const signal of productHomeCopy.uniapp.signals)
     assert.match(html, new RegExp(signal))
-  assert.match(html, /npm install easemob-websdk@5\.2\.0/)
+  assert.match(html, /npm install easemob-websdk@5\.2\.1/)
   assert.match(html, /在 uni-app x 工程里跑起来/)
 })
 

@@ -42,6 +42,10 @@ test('edit links create the missing community homepage and edit the Vue homepage
     pattern({ relativePath: 'vue/index.md' }),
     'https://github.com/Easemob-Community/easemob-uikit-vue/edit/main/apps/docs/index.md',
   )
+  assert.equal(
+    pattern({ relativePath: 'source.md' }),
+    'https://github.com/Easemob-Community/easemob-community-docs/edit/main/source.md',
+  )
 })
 
 test('locale navigation leaves repository links to the product-aware component', async () => {
@@ -58,7 +62,7 @@ test('portal-level navigation stays neutral: UIKit-internal entries stay out of 
   assert.equal(config.locales.root.themeConfig.nav.some(item => item.text === 'API'), false)
   assert.deepEqual(
     config.locales.root.themeConfig.nav.map(item => item.text),
-    ['首页', '社区', '解决方案'],
+    ['首页', '社区', '获取源码', '解决方案'],
   )
 })
 
@@ -66,7 +70,7 @@ test('uniApp header drops the duplicated categories and promotes the changelog',
   const config = await loadSiteConfig()
   const nav = config.locales.uniapp.themeConfig.nav
 
-  assert.deepEqual(nav.map(item => item.text), ['首页', '更新日志', '社区', '解决方案'])
+  assert.deepEqual(nav.map(item => item.text), ['首页', '更新日志', '社区', '获取源码', '解决方案'])
   assert.equal(nav.find(item => item.text === '更新日志').link, '/uniapp/guide/changelog')
   for (const text of ['指南', '页面', '组件', 'API']) {
     assert.equal(nav.some(item => item.text === text), false, `${text} 已由分类条承担，不应在头部重复`)

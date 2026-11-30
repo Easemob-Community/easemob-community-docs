@@ -38,13 +38,14 @@ const rootEditLinkPattern = new Function(
 const url = map[page.relativePath]
 if (url) return url
 if (page.relativePath === 'index.md') return 'https://github.com/Easemob-Community/easemob-community-docs/new/main?filename=index.md'
+if (page.relativePath === 'source.md') return 'https://github.com/Easemob-Community/easemob-community-docs/edit/main/source.md'
 const sourcePath = page.relativePath.startsWith('vue/') ? page.relativePath.slice(4) : page.relativePath
 return ${JSON.stringify(vueEditPattern)}.replace(':path', sourcePath)`,
 ) as (page: { relativePath: string }) => string
 
 // 解决方案属于聚合站层而非某个 UIKit 产品，nav/sidebar 在站壳合并，不动 vue 仓库的 locale；
 // GitHub 交给产品感知组件；指南/组件/API 属于 UIKit 产品内部内容（由文档页分类导航承载），
-// 壳站顶层导航保持中性：首页 / 产品切换 / 社区（下拉直达热门文章、视频教程、开源项目）/ 解决方案
+// 壳站顶层导航保持中性：首页 / 产品切换 / 社区（下拉直达热门文章、视频教程、开源项目）/ 获取源码 / 解决方案
 const rootLocale = {
   ...vueDocs.locale,
   themeConfig: {
@@ -59,6 +60,7 @@ const rootLocale = {
           { text: '开源项目', link: '/community.html#community-portal-projects', activeMatch: '/community' },
         ],
       },
+      { text: '获取源码', link: '/source.html', activeMatch: '^/source' },
       solutionsDocs.navItem,
     ],
     sidebar: withCollapsibleGroups({
@@ -79,7 +81,7 @@ const rootLocale = {
 const uniappNav = [
   ...uniappDocs.locale.themeConfig.nav.filter((item: { text: string }) => item.text === '首页'),
   { text: '更新日志', link: '/uniapp/guide/changelog', activeMatch: '^/uniapp/guide/changelog' },
-  ...rootLocale.themeConfig.nav.filter((item: { text: string }) => ['社区', '解决方案'].includes(item.text)),
+  ...rootLocale.themeConfig.nav.filter((item: { text: string }) => ['社区', '获取源码', '解决方案'].includes(item.text)),
 ]
 // 9 个源分组收敛为与 Vue 同构的层级，更新日志从「示例与版本」里独立出来常驻侧边栏。
 const uniappSidebar = {

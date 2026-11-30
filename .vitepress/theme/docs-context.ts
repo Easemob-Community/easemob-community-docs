@@ -38,7 +38,7 @@ export const productRepositories: Readonly<Record<ProductKey, string>> = {
 }
 
 export function getProductKey(relativePath: string): ProductKey {
-  if (relativePath === 'index.md') return 'portal'
+  if (relativePath === 'index.md' || relativePath === 'source.md') return 'portal'
   if (relativePath.startsWith('uniapp/')) return 'uniapp'
   if (relativePath.startsWith('solutions/')) return 'solutions'
   return 'im'

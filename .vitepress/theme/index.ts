@@ -12,6 +12,7 @@ import DocsApiIndex from './components/DocsApiIndex.vue'
 import CommunityPortal from './components/community/CommunityPortal.vue'
 import CommunityDetail from './components/community/CommunityDetail.vue'
 import DemoBlock from './DemoBlock.vue'
+import SourceDownload from './components/SourceDownload.vue'
 import Layout from './Layout.vue'
 import { locationPageKey, servedPageKey, htmlFallbackPath } from '../support/page-key.mjs'
 import { removeStaleMermaidNodes } from '../support/mermaid-cleanup.mjs'
@@ -78,5 +79,7 @@ export default {
     app.component('CommunityPortal', CommunityPortal)
     // 社区内容详情容器页（community/<type>/<id>.md）：站内渲染文章/视频/项目详情
     app.component('CommunityDetail', CommunityDetail)
+    // 获取源码按钮组（source.md）：GitHub / Gitee / clone 命令，带百度埋点属性
+    app.component('SourceDownload', SourceDownload)
   },
 } satisfies Theme

@@ -17,6 +17,7 @@ test('docs context identifies the product for each documentation tree', async ()
   const { getProductKey } = await loadDocsContext()
 
   assert.equal(getProductKey('index.md'), 'portal')
+  assert.equal(getProductKey('source.md'), 'portal')
   assert.equal(getProductKey('components/button.md'), 'im')
   assert.equal(getProductKey('vue/index.md'), 'im')
   assert.equal(getProductKey('uniapp/guide/components-basic.md'), 'uniapp')

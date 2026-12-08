@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   readonly EASEMOB_UIKIT_CORE_VERSION: string
   readonly EASEMOB_UIKIT_CHATROOM_VERSION: string
   readonly EASEMOB_UIKIT_UNIAPP_VERSION: string
+  readonly EASEMOB_UIKIT_CALLKIT_VERSION: string
 }
 
 // 百度统计全局队列（hm.js 读取；脚本未加载时为 undefined，调用侧用可选链守卫）

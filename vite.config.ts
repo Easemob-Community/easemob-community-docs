@@ -7,6 +7,7 @@ import { vitepressDemo } from 'vite-plugin-vitepress-demo'
 
 const vueRoot = resolve(process.cwd(), process.env.VUE_UIKIT_ROOT || '../easemob-uikit-vue')
 const uniappRoot = resolve(process.cwd(), process.env.UNIAPP_UIKIT_ROOT || '../easemob-uikit-uniapp')
+const callkitRoot = resolve(process.cwd(), process.env.CALLKIT_UIKIT_ROOT || '../easemob-uikit-callkit')
 
 function readVersion(path: string): string {
   return JSON.parse(readFileSync(path, 'utf8')).version
@@ -17,6 +18,8 @@ const uikitCoreVersion = readVersion(resolve(vueRoot, 'packages/uikit-core/packa
 const chatroomPkgPath = resolve(vueRoot, 'packages/uikit-chatroom/package.json')
 const uikitChatroomVersion = existsSync(chatroomPkgPath) ? readVersion(chatroomPkgPath) : ''
 const uniappVersion = readVersion(resolve(uniappRoot, 'uni_modules/easemob-uikit-uni/package.json'))
+const callkitPkgPath = resolve(callkitRoot, 'packages/callkit-uniapp-app/uni_modules/em-callkit-app/package.json')
+const callkitVersion = existsSync(callkitPkgPath) ? readVersion(callkitPkgPath) : ''
 
 function getSdkVersion(): string {
   const require = createRequire(import.meta.url)
@@ -68,9 +71,11 @@ export default defineConfig({
     __EASEMOB_UIKIT_CORE_VERSION__: JSON.stringify(uikitCoreVersion),
     __EASEMOB_UIKIT_CHATROOM_VERSION__: JSON.stringify(uikitChatroomVersion),
     __EASEMOB_UIKIT_UNIAPP_VERSION__: JSON.stringify(uniappVersion),
+    __EASEMOB_UIKIT_CALLKIT_VERSION__: JSON.stringify(callkitVersion),
     'import.meta.env.EASEMOB_UIKIT_VERSION': JSON.stringify(uikitVersion),
     'import.meta.env.EASEMOB_UIKIT_CORE_VERSION': JSON.stringify(uikitCoreVersion),
     'import.meta.env.EASEMOB_UIKIT_CHATROOM_VERSION': JSON.stringify(uikitChatroomVersion),
     'import.meta.env.EASEMOB_UIKIT_UNIAPP_VERSION': JSON.stringify(uniappVersion),
+    'import.meta.env.EASEMOB_UIKIT_CALLKIT_VERSION': JSON.stringify(callkitVersion),
   },
 })

@@ -5,15 +5,19 @@ import test from 'node:test'
 const root = new URL('../', import.meta.url)
 const read = relativePath => readFileSync(new URL(relativePath, root), 'utf8')
 
-test('source page ships only the UIKit source entries, not demo entries', () => {
+test('source page ships only the UIKit and CallKit source entries, not demo entries', () => {
   const page = read('source.md')
-  for (const source of ['vue-im', 'uniappx', 'uniappx-chat-only'])
+  for (const source of ['vue-im', 'uniappx', 'uniappx-chat-only', 'callkit-vue3', 'callkit-uniappx', 'callkit-uniapp'])
     assert.ok(page.includes(`source="${source}"`), `source.md must include ${source}`)
 
   assert.ok(!page.includes('vue3-demo'), 'demo links must stay in the demo documentation')
   assert.ok(page.includes('{#vue-im}'), 'Vue UIKit anchor is required')
   assert.ok(page.includes('{#uniappx}'), 'uniappX anchor is required')
   assert.ok(page.includes('{#uniappx-chat-only}'), 'chat-only anchor is required')
+  assert.ok(page.includes('{#callkit}'), 'CallKit anchor is required')
+  assert.ok(page.includes('{#callkit-vue3}'), 'CallKit Vue 3 anchor is required')
+  assert.ok(page.includes('{#callkit-uniappx}'), 'CallKit uni-app X anchor is required')
+  assert.ok(page.includes('{#callkit-uniapp}'), 'CallKit uni-app anchor is required')
 })
 
 test('uniappX source links to the DCloud plugin market', () => {
@@ -21,6 +25,14 @@ test('uniappX source links to the DCloud plugin market', () => {
   assert.ok(
     page.includes('market="https://ext.dcloud.net.cn/plugin?id=30940"'),
     'uniappX entry must expose the plugin market import link',
+  )
+  assert.ok(
+    page.includes('market="https://ext.dcloud.net.cn/plugin?id=31215"'),
+    'em-callkit-app-x entry must expose plugin market id 31215',
+  )
+  assert.ok(
+    page.includes('market="https://ext.dcloud.net.cn/plugin?id=31217"'),
+    'em-callkit-app entry must expose plugin market id 31217',
   )
   assert.ok(page.includes('{#uniappx-market}'), 'plugin market hint needs an anchor')
 

@@ -51,7 +51,7 @@ test('edit links create the missing community homepage and edit the Vue homepage
 test('locale navigation leaves repository links to the product-aware component', async () => {
   const config = await loadSiteConfig()
 
-  for (const locale of [config.locales.root, config.locales.uniapp]) {
+  for (const locale of [config.locales.root, config.locales.uniapp, config.locales.callkit]) {
     assert.equal(locale.themeConfig.nav.some(item => item.text === 'GitHub'), false)
   }
 })
@@ -93,4 +93,12 @@ test('uniApp guide sidebar converges the nine manifest groups into the Vue taxon
     '更新日志',
   ])
   assert.deepEqual(groups.at(-1).items, [{ text: '查看更新日志', link: '/uniapp/guide/changelog' }])
+})
+
+test('callkit header shares the unified portal nav structure and promotes changelog', async () => {
+  const config = await loadSiteConfig()
+  const nav = config.locales.callkit.themeConfig.nav
+
+  assert.deepEqual(nav.map(item => item.text), ['首页', '更新日志', '社区', '获取源码', '解决方案'])
+  assert.equal(nav.find(item => item.text === '更新日志').link, '/callkit/guide/changelog')
 })

@@ -22,16 +22,23 @@ useCodeGroupSync()
 const version = import.meta.env.EASEMOB_UIKIT_VERSION
 const chatroomVersion = import.meta.env.EASEMOB_UIKIT_CHATROOM_VERSION
 const uniappVersion = import.meta.env.EASEMOB_UIKIT_UNIAPP_VERSION
+const callkitVersion = import.meta.env.EASEMOB_UIKIT_CALLKIT_VERSION
 const isCommunityHome = computed(() => page.value.relativePath === 'index.md')
 const isPortalPage = computed(() => frontmatter.value.layout === 'portal')
 const isDocsLayout = computed(() => frontmatter.value.layout !== 'home' && !isPortalPage.value)
 const hasDocsCategories = computed(() => (
   isDocsLayout.value && getDocsSectionNav(page.value.relativePath).length > 0
 ))
-// 产品首页（Vue / uniApp）与社区首页共用一套版式：不再走 VitePress 默认 hero + features
-const productHomeKey = computed(() => page.value.relativePath === 'uniapp/index.md' ? 'uniapp' : 'vue')
+// 产品首页（Vue / uniApp / CallKit）与社区首页共用一套版式：不再走 VitePress 默认 hero + features
+const productHomeKey = computed(() => {
+  if (page.value.relativePath === 'uniapp/index.md') return 'uniapp'
+  if (page.value.relativePath === 'callkit/index.md') return 'callkit'
+  return 'vue'
+})
 const isProductHome = computed(() => (
-  page.value.relativePath === 'vue/index.md' || page.value.relativePath === 'uniapp/index.md'
+  page.value.relativePath === 'vue/index.md'
+  || page.value.relativePath === 'uniapp/index.md'
+  || page.value.relativePath === 'callkit/index.md'
 ))
 
 watch(
@@ -46,6 +53,8 @@ watch(
 const heroVersionText = computed(() => {
   if (page.value.relativePath === 'index.md') return ''
   if (page.value.relativePath.startsWith('uniapp/')) return `v${uniappVersion}`
+  if (page.value.relativePath.startsWith('callkit/'))
+    return callkitVersion ? `v${callkitVersion}` : ''
   if (page.value.relativePath.startsWith('chatroom/'))
     return chatroomVersion ? `v${chatroomVersion}` : ''
   return `v${version}`

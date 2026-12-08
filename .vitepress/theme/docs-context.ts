@@ -1,6 +1,6 @@
 import type { AppIconName } from './components/AppIcon.vue'
 
-export type ProductKey = 'portal' | 'im' | 'uniapp' | 'solutions'
+export type ProductKey = 'portal' | 'im' | 'uniapp' | 'callkit' | 'solutions'
 
 export interface ProductOption {
   key: ProductKey
@@ -27,6 +27,7 @@ export const productOptions: readonly ProductOption[] = [
   { key: 'portal', label: '社区首页', link: '/', icon: 'layers', description: '浏览环信开发者生态与社区方案' },
   { key: 'im', label: '单群聊 UIKit', link: '/vue/', icon: 'message', description: 'Vue 单群聊界面组件与接入指南' },
   { key: 'uniapp', label: 'uniApp UIKit', link: '/uniapp/', icon: 'mobile', description: '跨平台移动应用组件与页面指南' },
+  { key: 'callkit', label: '音视频 CallKit', link: '/callkit/', icon: 'video', description: 'Vue 3 与 uni-app / uni-app x 音视频通话组件与插件' },
   { key: 'solutions', label: '解决方案', link: '/solutions/', icon: 'package', description: '面向真实业务场景的技术方案' },
 ]
 
@@ -34,12 +35,14 @@ export const productRepositories: Readonly<Record<ProductKey, string>> = {
   portal: 'https://github.com/Easemob-Community/easemob-community-docs',
   im: 'https://github.com/Easemob-Community/easemob-uikit-vue',
   uniapp: 'https://github.com/Easemob-Community/easemob-uikit-uniapp',
+  callkit: 'https://github.com/Easemob-Community/easemob-uikit-callkit',
   solutions: 'https://github.com/Easemob-Community/easemob-community-docs',
 }
 
 export function getProductKey(relativePath: string): ProductKey {
   if (relativePath === 'index.md' || relativePath === 'source.md') return 'portal'
   if (relativePath.startsWith('uniapp/')) return 'uniapp'
+  if (relativePath.startsWith('callkit/')) return 'callkit'
   if (relativePath.startsWith('solutions/')) return 'solutions'
   return 'im'
 }
@@ -90,6 +93,11 @@ const docsSectionNavigation: Readonly<Record<Exclude<ProductKey, 'portal'>, read
     { label: '组件', link: '/uniapp/guide/components', icon: 'component', match: path => uniappGuidePage(path).startsWith('components'), sidebarGroups: ['组件'] },
     { label: 'API', link: '/uniapp/api/', icon: 'code', match: uniappApiPage, sidebarGroups: ['API 与配置'] },
   ],
+  callkit: [
+    { label: '指南', link: '/callkit/guide/quickstart', icon: 'book', match: path => path.startsWith('callkit/guide/') },
+    { label: '组件', link: '/callkit/components/provider', icon: 'component', match: path => path.startsWith('callkit/components/') },
+    { label: 'API', link: '/callkit/api/', icon: 'code', match: path => path.startsWith('callkit/api/') },
+  ],
   solutions: [
     { label: '总览', link: '/solutions/', icon: 'layers', sidebarGroup: '解决方案总览', match: path => path === 'solutions/index.md' },
     { label: '智能客服', link: '/solutions/customer-service/', icon: 'message', sidebarGroup: '智能客服（客户全场景方案）', match: path => path.startsWith('solutions/customer-service/') },
@@ -100,7 +108,7 @@ const docsSectionNavigation: Readonly<Record<Exclude<ProductKey, 'portal'>, read
 
 export function getDocsSectionNav(relativePath: string): readonly DocsSectionNavItem[] {
   const product = getProductKey(relativePath)
-  if (product === 'portal' || relativePath === 'vue/index.md' || relativePath === 'uniapp/index.md') return []
+  if (product === 'portal' || relativePath === 'vue/index.md' || relativePath === 'uniapp/index.md' || relativePath === 'callkit/index.md') return []
   if (product === 'im' && !relativePath.startsWith('guide/') && !relativePath.startsWith('components/') && !relativePath.startsWith('api/')) return []
   return docsSectionNavigation[product]
 }

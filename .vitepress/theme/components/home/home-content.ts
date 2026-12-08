@@ -37,6 +37,15 @@ export const ecosystemCards: readonly EcosystemCard[] = [
     platforms: ['Android', 'iOS', '鸿蒙', 'H5', '微信小程序'],
   },
   {
+    title: '音视频 CallKit',
+    description: '共享统一信令核心，提供 Vue 3 Web 组件库与 uni-app x / uni-app 原生通话插件，跨端实时互通。',
+    link: '/callkit/',
+    linkText: '查看音视频文档',
+    icon: 'video',
+    tone: 'callkit',
+    platforms: ['Vue 3 Web', 'uni-app x', 'uni-app', 'Android', 'iOS'],
+  },
+  {
     title: '社区代码生态',
     description: '在真实仓库中发现社区维护的 IM 插件、扩展能力和示例项目，复用已经落地的集成经验。',
     link: 'https://github.com/Easemob-Community',

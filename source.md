@@ -1,18 +1,21 @@
 ---
 title: 获取源码
-description: 获取 Vue UIKit 与 uni-app x（uniappX）UIKit 源码。
+description: 获取 Vue UIKit、uni-app x UIKit 与音视频 CallKit（Vue 3、uni-app x、uni-app）源码与插件。
 editLink: false
 ---
 
 # 获取源码
 
-本页汇总 Vue UIKit 与 uni-app X UIKit 的源码入口。点击「获取源码」打开首选仓库，也可以直接复制 clone 命令；uni-app X 插件同时发布在 DCloud 插件市场，HBuilderX 用户可一键导入。
+本页汇总 Vue UIKit、uni-app X UIKit 与音视频 CallKit 的源码及插件市场入口。点击「获取源码」打开首选仓库，也可以直接复制 clone 命令；uni-app / uni-app X 插件同时发布在 DCloud 插件市场，HBuilderX 用户可一键导入。
 
 <!--
 百度埋点约定（data-track）：
 - Vue UIKit：source-vue-im / source-vue-im-docs / source-vue-im-copy
 - uni-app X UIKit：source-uniappx / source-uniappx-market / source-uniappx-docs / source-uniappx-copy
 - uni-app X 单聊模板：source-uniappx-chat-only
+- CallKit Vue 3：source-callkit-vue3 / source-callkit-vue3-docs / source-callkit-vue3-copy
+- CallKit uni-app X：source-callkit-uniappx / source-callkit-uniappx-market / source-callkit-uniappx-docs / source-callkit-uniappx-copy
+- CallKit uni-app：source-callkit-uniapp / source-callkit-uniapp-market / source-callkit-uniapp-docs / source-callkit-uniapp-copy
 主按钮另有稳定 id：source-<source>-btn；插件市场按钮 id 为 source-<source>-market；按钮 class 为 source-download__btn。
 -->
 
@@ -63,4 +66,49 @@ uni-app X UIKit 与 Demo 位于同一仓库：`uni_modules/easemob-uikit-uni` �
   source="uniappx-chat-only"
   title="chat-only"
   repo="https://github.com/Easemob-Community/easemob-uikit-uniapp/tree/dev/templates/chat-only"
+/>
+
+## 音视频 CallKit {#callkit}
+
+环信音视频 CallKit 围绕统一信令核心 `@easemob-community/callkit-core-v5` 提供 Vue 3 Web 组件库与两套移动 App 插件，支持 Web 与移动端跨端实时音视频互通。选型说明见 [CallKit 术语与架构模型](/callkit/guide/data-model.html)。
+
+### CallKit Vue 3（Web）{#callkit-vue3}
+
+面向 Vue 3 Web 应用的 1v1 与多人群聊音视频通话组件库（`@easemob-community/callkit-vue3-v5`），位于仓库 `packages/callkit-v5-vue3` 目录。
+
+<SourceDownload
+  source="callkit-vue3"
+  title="CallKit Vue 3"
+  repo="https://github.com/Easemob-Community/easemob-uikit-callkit/tree/dev/packages/callkit-v5-vue3"
+  clone="git clone https://github.com/Easemob-Community/easemob-uikit-callkit.git"
+  docs="/callkit/guide/quickstart.html"
+  docs-label="查看接入文档"
+/>
+
+### CallKit uni-app X 插件（em-callkit-app-x）{#callkit-uniappx}
+
+面向 uni-app X（Android / iOS，支持标准模式与蒸汽模式 Vapor，`.uvue`）的原生音视频通话插件，导入时由 HBuilderX 自动拉取匹配的 `em-agora-rtc-uts-x` 原生模块。
+
+<SourceDownload
+  source="callkit-uniappx"
+  title="CallKit uni-app X (em-callkit-app-x)"
+  repo="https://github.com/Easemob-Community/easemob-uikit-callkit/tree/dev/packages/callkit-uniappX-app"
+  clone="git clone https://github.com/Easemob-Community/easemob-uikit-callkit.git"
+  market="https://ext.dcloud.net.cn/plugin?id=31215"
+  docs="/callkit/guide/quickstart-uniapp-x.html"
+  docs-label="查看接入文档"
+/>
+
+### CallKit uni-app 插件（em-callkit-app）{#callkit-uniapp}
+
+面向传统 uni-app（Android / iOS，Vue 3 + `.nvue`）的原生音视频通话插件，导入时由 HBuilderX 自动拉取匹配的 `em-agora-rtc-uts` 原生模块。
+
+<SourceDownload
+  source="callkit-uniapp"
+  title="CallKit uni-app (em-callkit-app)"
+  repo="https://github.com/Easemob-Community/easemob-uikit-callkit/tree/dev/packages/callkit-uniapp-app"
+  clone="git clone https://github.com/Easemob-Community/easemob-uikit-callkit.git"
+  market="https://ext.dcloud.net.cn/plugin?id=31217"
+  docs="/callkit/guide/quickstart-uniapp.html"
+  docs-label="查看接入文档"
 />

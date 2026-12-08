@@ -335,13 +335,14 @@
   background: radial-gradient(circle at 90% 5%, var(--home-glow), transparent 42%), var(--home-card-bg);
 }
 
-.home-ecosystem__item--vue,
-.home-ecosystem__item--uniapp {
+.home-ecosystem__item--vue {
   grid-column: span 5;
 }
 
+.home-ecosystem__item--uniapp,
+.home-ecosystem__item--callkit,
 .home-ecosystem__item--community {
-  grid-column: span 7;
+  grid-column: span 4;
 }
 
 .home-ecosystem__card:hover {
@@ -792,10 +793,16 @@
   .home-ecosystem__item--solutions,
   .home-ecosystem__item--vue,
   .home-ecosystem__item--uniapp,
-  .home-ecosystem__item--community {
+  .home-ecosystem__item--callkit {
     grid-column: span 6;
     grid-row: auto;
     min-block-size: 320px;
+  }
+
+  .home-ecosystem__item--community {
+    grid-column: span 12;
+    grid-row: auto;
+    min-block-size: 300px;
   }
 
   .home-journey__steps,
@@ -847,6 +854,7 @@
   .home-ecosystem__item--solutions,
   .home-ecosystem__item--vue,
   .home-ecosystem__item--uniapp,
+  .home-ecosystem__item--callkit,
   .home-ecosystem__item--community {
     grid-column: span 12;
     min-block-size: 300px;

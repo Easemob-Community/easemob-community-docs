@@ -31,11 +31,13 @@ test('source roots default to sibling repositories and honor explicit overrides'
   assert.deepEqual(resolveSourceRoots({}, cwd), {
     vue: resolve(cwd, '../easemob-uikit-vue'),
     uniapp: resolve(cwd, '../easemob-uikit-uniapp'),
+    callkit: resolve(cwd, '../easemob-uikit-callkit'),
     solutions: resolve(cwd, '../easemob-customer-service'),
   })
-  assert.deepEqual(resolveSourceRoots({ VUE_UIKIT_ROOT: '/repos/vue', UNIAPP_UIKIT_ROOT: '/repos/uni', CUSTOMER_SERVICE_ROOT: '/repos/cs' }, cwd), {
+  assert.deepEqual(resolveSourceRoots({ VUE_UIKIT_ROOT: '/repos/vue', UNIAPP_UIKIT_ROOT: '/repos/uni', CALLKIT_UIKIT_ROOT: '/repos/callkit', CUSTOMER_SERVICE_ROOT: '/repos/cs' }, cwd), {
     vue: '/repos/vue',
     uniapp: '/repos/uni',
+    callkit: '/repos/callkit',
     solutions: '/repos/cs',
   })
 })
@@ -199,11 +201,16 @@ test('product sync rejects a declared source that does not exist', t => {
   )
 })
 
-test('public content check rejects internal uniApp planning and status documents', t => {
+test('public content check rejects internal uniApp and CallKit planning and status documents', t => {
   const root = fixture(t)
   mkdirSync(join(root, 'uniapp'), { recursive: true })
   writeFileSync(join(root, 'uniapp', 'STATUS.md'), 'internal')
   assert.throws(() => assertPublicContent(root), /Internal uniApp document is not publishable/)
+
+  const callkitRoot = fixture(t)
+  mkdirSync(join(callkitRoot, 'callkit'), { recursive: true })
+  writeFileSync(join(callkitRoot, 'callkit', 'PLAN.md'), 'internal')
+  assert.throws(() => assertPublicContent(callkitRoot), /Internal CallKit document is not publishable/)
 })
 
 test('syncAll validates source manifests before running generators', async t => {
@@ -224,9 +231,13 @@ test('syncAll validates source manifests before running generators', async t => 
   )
 })
 
-test('manifest validation rejects a uniApp whole-directory source with a trailing slash', () => {
+test('manifest validation rejects uniApp and CallKit whole-directory sources', () => {
   assert.throws(
     () => assertSafeManifest(manifest([{ from: 'docs/', to: 'uniapp' }])),
+    /explicit public allowlist/,
+  )
+  assert.throws(
+    () => assertSafeManifest({ ...manifest([{ from: 'docs/', to: 'callkit' }]), product: 'callkit' }),
     /explicit public allowlist/,
   )
 })
@@ -455,9 +466,11 @@ test('content sync stops when uniApp Skill docs are stale', async t => {
   const cwd = fixture(t)
   const vueRoot = join(cwd, 'vue')
   const uniappRoot = join(cwd, 'uniapp')
+  const callkitRoot = join(cwd, 'callkit')
   for (const [root, product, manifestDir] of [
     [vueRoot, 'vue', 'apps/docs'],
     [uniappRoot, 'uniapp', 'docs'],
+    [callkitRoot, 'callkit', 'docs'],
   ]) {
     mkdirSync(join(root, manifestDir), { recursive: true })
     writeFileSync(
@@ -474,15 +487,19 @@ test('content sync stops when uniApp Skill docs are stale', async t => {
   )
   const previousVueRoot = process.env.VUE_UIKIT_ROOT
   const previousUniappRoot = process.env.UNIAPP_UIKIT_ROOT
+  const previousCallkitRoot = process.env.CALLKIT_UIKIT_ROOT
   const previousCustomerRoot = process.env.CUSTOMER_SERVICE_ROOT
   process.env.VUE_UIKIT_ROOT = vueRoot
   process.env.UNIAPP_UIKIT_ROOT = uniappRoot
+  process.env.CALLKIT_UIKIT_ROOT = callkitRoot
   process.env.CUSTOMER_SERVICE_ROOT = resolveSourceRoots().solutions
   t.after(() => {
     if (previousVueRoot === undefined) delete process.env.VUE_UIKIT_ROOT
     else process.env.VUE_UIKIT_ROOT = previousVueRoot
     if (previousUniappRoot === undefined) delete process.env.UNIAPP_UIKIT_ROOT
     else process.env.UNIAPP_UIKIT_ROOT = previousUniappRoot
+    if (previousCallkitRoot === undefined) delete process.env.CALLKIT_UIKIT_ROOT
+    else process.env.CALLKIT_UIKIT_ROOT = previousCallkitRoot
     if (previousCustomerRoot === undefined) delete process.env.CUSTOMER_SERVICE_ROOT
     else process.env.CUSTOMER_SERVICE_ROOT = previousCustomerRoot
   })
@@ -492,4 +509,20 @@ test('content sync stops when uniApp Skill docs are stale', async t => {
     assert.match(String(error), /stale Skills docs/)
     return true
   })
+})
+
+test('CallKit manifest publishes all three platform tracks with accurate edit links and no SDK 4 references', async () => {
+  const roots = resolveSourceRoots()
+  const callkitManifest = await loadManifest(roots.callkit, 'docs/docs.manifest.mjs')
+  assert.equal(callkitManifest.product, 'callkit')
+
+  for (const entry of callkitManifest.entries) {
+    const editUrl = callkitManifest.locale.themeConfig.editLink.pattern({ relativePath: entry.to })
+    assert.equal(
+      editUrl,
+      `https://github.com/Easemob-Community/easemob-uikit-callkit/edit/dev/${entry.from}`,
+    )
+    const content = readFileSync(resolve(roots.callkit, entry.from), 'utf8')
+    assert.doesNotMatch(content, /SDK\s*4|websdk@4|callkit-vue3(?!-v5)/i, `${entry.from} should not mention SDK 4`)
+  }
 })

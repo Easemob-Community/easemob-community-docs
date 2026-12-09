@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T02:29:49.185Z",
+  "generatedAt": "2026-12-09T02:39:12.803Z",
   "articles": [
     {
       "id": "10010000000000300",
@@ -9,7 +9,7 @@
       "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5W7K5BRVS6w.png",
       "description": "环信智能客服解决方案闪亮登场，来看看，或许适配你的轻场景智能客服需求。",
       "publishedAt": "2026-11-24",
-      "viewCount": 44
+      "viewCount": 105
     },
     {
       "id": "10010000000000265",
@@ -19,7 +19,7 @@
       "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
       "description": "失业了一年多后, 有了一个特殊的契机, 远程工作到现在一个月了, 有很多感触想聊一下. 在家工作有想象中那么爽吗? 爽, 但一些情况与想象中的并不一样. &lt...",
       "publishedAt": "2025-06-30",
-      "viewCount": 665
+      "viewCount": 703
     },
     {
       "id": "10010000000000264",
@@ -29,7 +29,7 @@
       "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
       "description": "什么语言最适合用来游戏开发？ 游戏开发，是一项结合了图形渲染、性能优化、系统架构与玩家体验的综合艺术，而“选用什么编程语言”这个问题，往往是新手开发者迈入这片领域时面临的第一个技术岔路口。 &...",
       "publishedAt": "2025-06-30",
-      "viewCount": 947
+      "viewCount": 988
     },
     {
       "id": "10010000000000263",
@@ -39,7 +39,7 @@
       "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
       "description": "",
       "publishedAt": "2025-06-30",
-      "viewCount": 578
+      "viewCount": 610
     },
     {
       "id": "10010000000000262",
@@ -49,7 +49,7 @@
       "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
       "description": "助力苏州打造具有全球影响力的产业科技创新中心主承载区,7月9日,2025“赢在苏州”第二届全球创新创业大赛总决赛在苏州落下帷幕,157个来自海内外的决赛项目经过激烈角逐,最终7个项目脱颖而出获评一等奖。",
       "publishedAt": "2025-07-08",
-      "viewCount": 683
+      "viewCount": 720
     },
     {
       "id": "10010000000000261",
@@ -59,7 +59,7 @@
       "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
       "description": "传统的下载方式如window.open()或 标签点击存在诸多痛点： 批量下载时浏览器会疯狂弹窗 HTTPS页面下载HTTP资源被拦截 &...",
       "publishedAt": "2025-07-09",
-      "viewCount": 572
+      "viewCount": 612
     },
     {
       "id": "10010000000000260",
@@ -69,7 +69,7 @@
       "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
       "description": "我，前端八年。我的履历上，没有那些能让HR眼前一亮的名字，比如字节、阿里，国内那些头部的互联网公司。 “每个程序员都有一个大厂梦”，这句话我听了八年。说实话，我也有过，而且非常强烈。 刚毕业那几年，我把进大厂当作唯一的目标。我刷过算法题，背过“...",
       "publishedAt": "2025-07-12",
-      "viewCount": 683
+      "viewCount": 725
     },
     {
       "id": "10010000000000259",
@@ -79,7 +79,7 @@
       "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
       "description": "",
       "publishedAt": "2025-07-20",
-      "viewCount": 636
+      "viewCount": 688
     },
     {
       "id": "10010000000000258",
@@ -89,7 +89,7 @@
       "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
       "description": "很久没有写东西了，这个选题正好聊一下。 对于这个问题，我的答案是 1 年左右——我进外包的日子。 在外包中，我的工作日常就是搞业务，天天 CRUD，有人会讲，CRUD 也能玩出花来，只能是你自己对技术没有了追求。我承认，也确实是这样，外包的业务...",
       "publishedAt": "2025-07-20",
-      "viewCount": 713
+      "viewCount": 758
     },
     {
       "id": "10010000000000257",
@@ -99,7 +99,7 @@
       "authorAvatar": "https://www.easemob.com/community/uploads/avatar/5MgCjgAiYyY.png",
       "description": "前言 对于提审Appstore来说，3.2f是早些年 Other-Other条款的升级版 ，其本质省流来说：“你死了！直接行刑！”。 ...",
       "publishedAt": "2025-07-22",
-      "viewCount": 942
+      "viewCount": 978
     }
   ],
   "videos": [
@@ -110,7 +110,7 @@
       "cover": "https://www.easemob.com/community/uploads/video/20181113/a956dd1c9c99100ce0b7445fd983a438.jpg",
       "duration": 2400,
       "authorName": "袁灿",
-      "viewCount": 58464
+      "viewCount": 58516
     },
     {
       "id": "N1m4",
@@ -119,7 +119,7 @@
       "cover": "https://www.easemob.com/community/uploads/video/20160728/5eab651cbd8a92845e2842a060af4a95.jpg",
       "duration": 180,
       "authorName": "beyond",
-      "viewCount": 53918
+      "viewCount": 54026
     },
     {
       "id": "N1o4",
@@ -128,7 +128,7 @@
       "cover": "https://www.easemob.com/community/uploads/video/20181113/1122e705bf9fb5bde197f4ee206fe579.jpg",
       "duration": 2400,
       "authorName": "符宁",
-      "viewCount": 38208
+      "viewCount": 38261
     },
     {
       "id": "N1t4",
@@ -137,7 +137,7 @@
       "cover": "https://www.easemob.com/community/uploads/video/20181113/94be15e28cd219d69024faa84f8e718e.jpg",
       "duration": 2400,
       "authorName": "林珊珊",
-      "viewCount": 36009
+      "viewCount": 36105
     },
     {
       "id": "N1p4",
@@ -146,7 +146,7 @@
       "cover": "https://www.easemob.com/community/uploads/video/20181113/3e656d9ef1429b97dcc28549f5dd140b.jpg",
       "duration": 600,
       "authorName": "章国良",
-      "viewCount": 35206
+      "viewCount": 35244
     },
     {
       "id": "N1Y2",
@@ -155,7 +155,7 @@
       "cover": "https://www.easemob.com/community/uploads/video/20220714/da3af61d88e3cd71301e7c0f80fc4488.jpg",
       "duration": 1500,
       "authorName": "晓峰",
-      "viewCount": 26972
+      "viewCount": 27009
     },
     {
       "id": "N1R3",
@@ -164,7 +164,7 @@
       "cover": "https://www.easemob.com/community/uploads/video/20170424/465b3bb75c6b4bd71680d2d5e1e8564e.jpg",
       "duration": 2700,
       "authorName": "小双mm",
-      "viewCount": 20965
+      "viewCount": 20999
     },
     {
       "id": "N1T3",
@@ -173,7 +173,7 @@
       "cover": "https://www.easemob.com/community/uploads/video/20161230/a6cc1950f834c150df21ac84fae43671.png",
       "duration": 720,
       "authorName": "于明",
-      "viewCount": 15429
+      "viewCount": 15463
     }
   ],
   "projects": [
@@ -205,12 +205,12 @@
       "tags": []
     },
     {
-      "id": "C1d6",
-      "title": "环信语聊房 Demo",
-      "link": "/community/project/C1d6.html",
-      "cover": "https://www.easemob.com/community/uploads/project/5MYg93uxUyq.png",
-      "description": "基于环信 IM 的实时语聊房解决方案，支持创建房间、礼物互动、点赞、聊天、美声特效及空间音效等核心功能，专为泛娱乐社交、在线KTV、连麦开黑等纯音频社交场景打造的一站式互动方案。",
-      "repo": "https://github.com/easemob/voiceroom_demo_android",
+      "id": "C1e6",
+      "title": "环信直播聊天室 Demo",
+      "link": "/community/project/C1e6.html",
+      "cover": "https://www.easemob.com/community/uploads/project/5MYg6Xuy2iA.png",
+      "description": "Demo 完整展示了环信 IM SDK 在直播场景下的核心能力，涵盖弹幕聊天、礼物打赏、自定义消息等高频互动功能，并支持与声网音视频 SDK 无缝结合。",
+      "repo": "https://github.com/easemob/livestream_demo_android",
       "tags": []
     },
     {
@@ -223,12 +223,12 @@
       "tags": []
     },
     {
-      "id": "C1e6",
-      "title": "环信直播聊天室 Demo",
-      "link": "/community/project/C1e6.html",
-      "cover": "https://www.easemob.com/community/uploads/project/5MYg6Xuy2iA.png",
-      "description": "Demo 完整展示了环信 IM SDK 在直播场景下的核心能力，涵盖弹幕聊天、礼物打赏、自定义消息等高频互动功能，并支持与声网音视频 SDK 无缝结合。",
-      "repo": "https://github.com/easemob/livestream_demo_android",
+      "id": "C1d6",
+      "title": "环信语聊房 Demo",
+      "link": "/community/project/C1d6.html",
+      "cover": "https://www.easemob.com/community/uploads/project/5MYg93uxUyq.png",
+      "description": "基于环信 IM 的实时语聊房解决方案，支持创建房间、礼物互动、点赞、聊天、美声特效及空间音效等核心功能，专为泛娱乐社交、在线KTV、连麦开黑等纯音频社交场景打造的一站式互动方案。",
+      "repo": "https://github.com/easemob/voiceroom_demo_android",
       "tags": []
     },
     {

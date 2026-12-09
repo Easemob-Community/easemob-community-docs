@@ -21,6 +21,10 @@ test('docs context identifies the product for each documentation tree', async ()
   assert.equal(getProductKey('components/button.md'), 'im')
   assert.equal(getProductKey('vue/index.md'), 'im')
   assert.equal(getProductKey('uniapp/guide/components-basic.md'), 'uniapp')
+  assert.equal(getProductKey('callkit/index.md'), 'callkit')
+  assert.equal(getProductKey('callkit/guide/quickstart.md'), 'callkit')
+  assert.equal(getProductKey('callkit/components/provider.md'), 'callkit')
+  assert.equal(getProductKey('callkit/api/index.md'), 'callkit')
   assert.equal(getProductKey('solutions/customer-service/index.md'), 'solutions')
 })
 
@@ -42,6 +46,19 @@ test('docs context resolves the current section without producing one for home p
   assert.equal(getDocsSection('uniapp/guide/changelog.md').label, '指南')
   assert.equal(getDocsSection('index.md'), undefined)
   assert.equal(getDocsSection('uniapp/index.md'), undefined)
+  assert.equal(getDocsSection('callkit/index.md'), undefined)
+  assert.deepEqual(
+    getDocsSection('callkit/guide/quickstart.md'),
+    { label: '指南', link: '/callkit/guide/quickstart' },
+  )
+  assert.deepEqual(
+    getDocsSection('callkit/components/provider.md'),
+    { label: '组件', link: '/callkit/components/provider' },
+  )
+  assert.deepEqual(
+    getDocsSection('callkit/api/index.md'),
+    { label: 'API', link: '/callkit/api/' },
+  )
 })
 
 test('every uniApp page lands in exactly one of the four categories', async () => {
@@ -85,9 +102,14 @@ test('docs section navigation shares ordered categories across products', async 
     getDocsSectionNav('solutions/customer-service/index.md').map(item => item.label),
     ['总览', '智能客服', '商家多角色会话', '直播方案'],
   )
+  assert.deepEqual(
+    getDocsSectionNav('callkit/guide/quickstart.md').map(item => item.label),
+    ['指南', '组件', 'API'],
+  )
   assert.deepEqual(getDocsSectionNav('index.md'), [])
   assert.deepEqual(getDocsSectionNav('vue/index.md'), [])
   assert.deepEqual(getDocsSectionNav('uniapp/index.md'), [])
+  assert.deepEqual(getDocsSectionNav('callkit/index.md'), [])
   assert.deepEqual(getDocsSection('solutions/index.md'), { label: '总览', link: '/solutions/', sidebarGroup: '解决方案总览' })
 })
 
@@ -107,6 +129,7 @@ test('product options expose every documentation tree with a real landing page',
     { key: 'portal', label: '社区首页', link: '/', icon: 'layers', description: '浏览环信开发者生态与社区方案' },
     { key: 'im', label: '单群聊 UIKit', link: '/vue/', icon: 'message', description: 'Vue 单群聊界面组件与接入指南' },
     { key: 'uniapp', label: 'uniApp UIKit', link: '/uniapp/', icon: 'mobile', description: '跨平台移动应用组件与页面指南' },
+    { key: 'callkit', label: '音视频 CallKit', link: '/callkit/', icon: 'video', description: 'Vue 3 与 uni-app / uni-app x 音视频通话组件与插件' },
     { key: 'solutions', label: '解决方案', link: '/solutions/', icon: 'package', description: '面向真实业务场景的技术方案' },
   ])
 })
@@ -114,7 +137,7 @@ test('product options expose every documentation tree with a real landing page',
 test('repository links follow the current documentation product', async () => {
   const { getProductRepository, productRepositories } = await loadDocsContext()
 
-  assert.deepEqual(Object.keys(productRepositories), ['portal', 'im', 'uniapp', 'solutions'])
+  assert.deepEqual(Object.keys(productRepositories), ['portal', 'im', 'uniapp', 'callkit', 'solutions'])
   assert.equal(getProductRepository('index.md'), 'https://github.com/Easemob-Community/easemob-community-docs')
   assert.equal(getProductRepository('solutions/index.md'), 'https://github.com/Easemob-Community/easemob-community-docs')
   assert.equal(getProductRepository('vue/index.md'), 'https://github.com/Easemob-Community/easemob-uikit-vue')
@@ -122,6 +145,8 @@ test('repository links follow the current documentation product', async () => {
   assert.equal(getProductRepository('components/button.md'), 'https://github.com/Easemob-Community/easemob-uikit-vue')
   assert.equal(getProductRepository('uniapp/index.md'), 'https://github.com/Easemob-Community/easemob-uikit-uniapp')
   assert.equal(getProductRepository('uniapp/guide/quickstart.md'), 'https://github.com/Easemob-Community/easemob-uikit-uniapp')
+  assert.equal(getProductRepository('callkit/index.md'), 'https://github.com/Easemob-Community/easemob-uikit-callkit')
+  assert.equal(getProductRepository('callkit/guide/quickstart.md'), 'https://github.com/Easemob-Community/easemob-uikit-callkit')
 })
 
 test('uniApp categories only reference sidebar groups the shell actually renders', async () => {

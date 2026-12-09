@@ -77,14 +77,16 @@ test('hero presents the new product story, real actions and copyable install com
   assert.match(html, /data-code-showcase/)
 })
 
-test('content data keeps the four ecosystems, three journeys and two real solutions', async () => {
+test('content data keeps the five ecosystems, three journeys and two real solutions', async () => {
   const { ecosystemCards, journeySteps, solutions } = await loadContent()
 
-  assert.deepEqual(ecosystemCards.map(card => card.title), ['解决方案', 'Vue UIKit', 'uniApp UIKit', '社区代码生态'])
+  assert.deepEqual(ecosystemCards.map(card => card.title), ['解决方案', 'Vue UIKit', 'uniApp UIKit', '音视频 CallKit', '社区代码生态'])
   assert.deepEqual(journeySteps.map(step => step.link), ['/solutions/', '/guide/quickstart', '/uniapp/guide/platform'])
   assert.deepEqual(solutions.map(solution => solution.link), ['/solutions/customer-service/', '/solutions/merchant-multi-role/'])
   assert.equal(ecosystemCards.find(card => card.title === '社区代码生态').link, 'https://github.com/Easemob-Community')
+  assert.equal(ecosystemCards.find(card => card.title === '音视频 CallKit').link, '/callkit/')
   assert.deepEqual(ecosystemCards.find(card => card.title === 'uniApp UIKit').platforms, ['Android', 'iOS', '鸿蒙', 'H5', '微信小程序'])
+  assert.deepEqual(ecosystemCards.find(card => card.title === '音视频 CallKit').platforms, ['Vue 3 Web', 'uni-app x', 'uni-app', 'Android', 'iOS'])
 })
 
 test('solutions use the real merchant image with intrinsic dimensions and lazy loading', async () => {

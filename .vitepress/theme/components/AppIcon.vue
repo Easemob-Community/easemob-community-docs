@@ -1,5 +1,5 @@
 <script setup lang="ts">
-export type AppIconName = 'terminal' | 'code' | 'component' | 'folder' | 'file' | 'copy' | 'arrow-right' | 'arrow-up-right' | 'layers' | 'mobile' | 'github' | 'package' | 'rocket' | 'message' | 'users' | 'book' | 'check' | 'sparkles' | 'play' | 'palette' | 'moon'
+export type AppIconName = 'terminal' | 'code' | 'component' | 'folder' | 'file' | 'copy' | 'arrow-right' | 'arrow-up-right' | 'layers' | 'mobile' | 'github' | 'package' | 'rocket' | 'message' | 'users' | 'book' | 'check' | 'sparkles' | 'play' | 'palette' | 'moon' | 'video'
 
 defineProps<{
   name: AppIconName
@@ -83,6 +83,9 @@ defineProps<{
     </template>
     <template v-else-if="name === 'moon'">
       <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+    </template>
+    <template v-else-if="name === 'video'">
+      <rect x="2" y="6" width="14" height="12" rx="2.5" /><path d="m16 10 6-3v10l-6-3Z" />
     </template>
   </svg>
 </template>

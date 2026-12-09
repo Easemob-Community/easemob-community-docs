@@ -11,11 +11,15 @@ import { buildUniappGuideSidebar } from './support/uniapp-docs-ia.mjs'
 const BAIDU_TONGJI_ID = 'fe4106b5ec311f704294a641def7bbb3'
 const vueRoot = resolve(process.cwd(), process.env.VUE_UIKIT_ROOT || '../easemob-uikit-vue')
 const uniappRoot = resolve(process.cwd(), process.env.UNIAPP_UIKIT_ROOT || '../easemob-uikit-uniapp')
+const callkitRoot = resolve(process.cwd(), process.env.CALLKIT_UIKIT_ROOT || '../easemob-uikit-callkit')
 const { default: vueDocs } = await import(
   pathToFileURL(resolve(vueRoot, 'apps/docs/docs.manifest.mjs')).href
 )
 const { default: uniappDocs } = await import(
   pathToFileURL(resolve(uniappRoot, 'docs/docs.manifest.mjs')).href
+)
+const { default: callkitDocs } = await import(
+  pathToFileURL(resolve(callkitRoot, 'docs/docs.manifest.mjs')).href
 )
 const { default: solutionsDocs } = await import(
   pathToFileURL(resolve(process.cwd(), 'solutions.manifest.mjs')).href
@@ -88,6 +92,11 @@ const uniappSidebar = {
   ...uniappDocs.locale.themeConfig.sidebar,
   '/uniapp/guide/': buildUniappGuideSidebar(uniappDocs.locale.themeConfig.sidebar['/uniapp/guide/']),
 }
+const callkitNav = [
+  ...callkitDocs.locale.themeConfig.nav.filter((item: { text: string }) => item.text === '首页'),
+  { text: '更新日志', link: '/callkit/guide/changelog', activeMatch: '^/callkit/guide/changelog' },
+  ...rootLocale.themeConfig.nav.filter((item: { text: string }) => ['社区', '获取源码', '解决方案'].includes(item.text)),
+]
 
 const config = withMermaid(defineConfig({
   lang: 'zh-CN',
@@ -142,6 +151,14 @@ const config = withMermaid(defineConfig({
         ...uniappDocs.locale.themeConfig,
         nav: uniappNav,
         sidebar: withCollapsibleGroups(uniappSidebar),
+      },
+    },
+    callkit: {
+      ...callkitDocs.locale,
+      themeConfig: {
+        ...callkitDocs.locale.themeConfig,
+        nav: callkitNav,
+        sidebar: withCollapsibleGroups(callkitDocs.locale.themeConfig.sidebar),
       },
     },
   },

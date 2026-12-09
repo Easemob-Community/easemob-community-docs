@@ -8,12 +8,14 @@
 easemob-community-docs       # VitePress 站壳与门户构建
 easemob-uikit-vue            # Vue 文档：apps/docs/docs.manifest.mjs
 easemob-uikit-uniapp         # uniApp 文档：docs/docs.manifest.mjs
+easemob-uikit-callkit        # 音视频 CallKit 文档：docs/docs.manifest.mjs
 easemob-customer-service     # 解决方案文档：easemob-customer-docs/（清单由本仓库 solutions.manifest.mjs 持有）
 ```
 
 - 社区门户首页由本仓库根目录 `index.md` 持有，通过 `portal.manifest.mjs` 同步到根路径。
 - Vue 产品首页位于 `/vue/`，指南和组件继续使用现有根路径，组件 demo 直接编译 Vue 源码。
 - uniApp 文档位于 `/uniapp/`，只同步 manifest 显式声明的公开内容。
+- 音视频 CallKit 文档位于 `/callkit/`，聚合 Vue 3 Web、uni-app x 与传统 uni-app 三端接入文档，只同步 manifest 显式声明的公开内容。
 - 解决方案总览位于 `/solutions/`。智能客服 `/solutions/customer-service/` 的正文来自 `easemob-customer-service` 仓库；商家多角色会话 `/solutions/merchant-multi-role/` 等独立方案可直接保存在本仓库 `solutions/` 下。
 - 所有解决方案页面均由本仓库根目录 `solutions.manifest.mjs` 显式声明；本地页面在 entry 上设置 `local: true`，并可用 `editUrlBase` 指定自己的编辑地址。
 - uniApp 的 `.uvue` / UTS 不由 VitePress 编译。后续交互 demo 应由 uniApp 仓库独立构建 H5，再以静态产物或外链接入。
@@ -29,6 +31,7 @@ easemob-customer-service     # 解决方案文档：easemob-customer-docs/（清
 ```bash
 export VUE_UIKIT_ROOT=/path/to/easemob-uikit-vue
 export UNIAPP_UIKIT_ROOT=/path/to/easemob-uikit-uniapp
+export CALLKIT_UIKIT_ROOT=/path/to/easemob-uikit-callkit
 export CUSTOMER_SERVICE_ROOT=/path/to/easemob-customer-service
 ```
 

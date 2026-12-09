@@ -15,6 +15,7 @@ const projectRoot = fileURLToPath(new URL('..', import.meta.url))
 const productManifests = {
   vue: 'apps/docs/docs.manifest.mjs',
   uniapp: 'docs/docs.manifest.mjs',
+  callkit: 'docs/docs.manifest.mjs',
 }
 // 站壳本地持有的 manifest（相对本仓库根目录）；entry 可分别声明远程或门户本地内容源
 const localManifests = {
@@ -69,6 +70,7 @@ export function resolveSourceRoots(env = process.env, cwd = process.cwd()) {
   return {
     vue: resolve(cwd, env.VUE_UIKIT_ROOT || '../easemob-uikit-vue'),
     uniapp: resolve(cwd, env.UNIAPP_UIKIT_ROOT || '../easemob-uikit-uniapp'),
+    callkit: resolve(cwd, env.CALLKIT_UIKIT_ROOT || '../easemob-uikit-callkit'),
     solutions: resolve(cwd, env.CUSTOMER_SERVICE_ROOT || '../easemob-customer-service'),
   }
 }
@@ -88,6 +90,8 @@ export function assertSafeManifest(manifest) {
     const normalizedSource = entry.from.replace(/[\\/]+$/, '') || '.'
     if (manifest.product === 'uniapp' && (normalizedSource === 'docs' || normalizedSource === '.'))
       throw new Error('uniApp docs must use an explicit public allowlist')
+    if (manifest.product === 'callkit' && (normalizedSource === 'docs' || normalizedSource === '.'))
+      throw new Error('CallKit docs must use an explicit public allowlist')
     if (destinations.has(entry.to))
       throw new Error(`Duplicate content destination: ${entry.to}`)
     destinations.add(entry.to)
@@ -153,20 +157,26 @@ export function syncProduct({ sourceRoot, manifest, outDir, localRoot }) {
 }
 
 export function assertPublicContent(outDir) {
-  const uniappRoot = resolve(outDir, 'uniapp')
-  if (!existsSync(uniappRoot))
-    return
   const forbidden = /^(?:PLAN|STATUS|SPIKE(?:-|$)|REVIEW(?:-|$)|RELEASE(?:-|$)|EVAL(?:-|$))/i
-  const pending = [uniappRoot]
-  while (pending.length) {
-    const current = pending.pop()
-    for (const entry of readdirSync(current, { withFileTypes: true })) {
-      const path = resolve(current, entry.name)
-      const basename = entry.name.replace(/\.[^.]+$/, '')
-      if (forbidden.test(basename))
-        throw new Error(`Internal uniApp document is not publishable: ${path}`)
-      if (entry.isDirectory())
-        pending.push(path)
+  const targets = [
+    { dir: 'uniapp', label: 'uniApp' },
+    { dir: 'callkit', label: 'CallKit' },
+  ]
+  for (const { dir, label } of targets) {
+    const productRoot = resolve(outDir, dir)
+    if (!existsSync(productRoot))
+      continue
+    const pending = [productRoot]
+    while (pending.length) {
+      const current = pending.pop()
+      for (const entry of readdirSync(current, { withFileTypes: true })) {
+        const path = resolve(current, entry.name)
+        const basename = entry.name.replace(/\.[^.]+$/, '')
+        if (forbidden.test(basename))
+          throw new Error(`Internal ${label} document is not publishable: ${path}`)
+        if (entry.isDirectory())
+          pending.push(path)
+      }
     }
   }
 }

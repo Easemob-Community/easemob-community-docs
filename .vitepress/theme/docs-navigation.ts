@@ -8,7 +8,7 @@ export function resolveSectionSidebar(
   product: ProductKey,
 ): DefaultTheme.SidebarItem[] {
   if (!section || product === 'portal') return []
-  if (product === 'im') return [...groups]
+  if (product === 'im' || product === 'callkit') return [...groups]
 
   const labels = section.sidebarGroups?.length
     ? section.sidebarGroups
@@ -97,6 +97,8 @@ export function isNavItemActive(
 const routeIcons: Readonly<Record<string, AppIconName>> = {
   '/guide/quickstart': 'rocket',
   '/uniapp/guide/quickstart': 'rocket',
+  '/callkit/guide/quickstart': 'rocket',
+  '/callkit/components/provider': 'component',
   '/components/button': 'component',
   '/uniapp/guide/components': 'component',
   '/solutions/': 'layers',
@@ -116,6 +118,7 @@ export function getDocsSidebarIcon(item: DefaultTheme.SidebarItem, depth: number
   if (/示例|更新日志|版本/.test(text)) return 'package'
   if (/指南|概念|架构/.test(text)) return 'book'
   if (/客服|消息|会话/.test(text)) return 'message'
+  if (/通话|音视频|事件桥/.test(text)) return 'video'
   if (/角色|用户|联系人/.test(text)) return 'users'
   if (item.items) return 'folder'
   return depth === 0 && !item.link ? 'folder' : 'file'

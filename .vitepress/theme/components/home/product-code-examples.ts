@@ -99,3 +99,83 @@ export const uniappHomeShowcase: ProductHomeShowcase = {
     },
   ],
 }
+
+// 音视频 CallKit 首页：展示 Vue 3 Web、uni-app x 与传统 uni-app 三端接入示例
+export const callkitHomeShowcase: ProductHomeShowcase = {
+  folder: 'easemob-callkit',
+  ariaLabel: 'CallKit 代码工作台',
+  examples: [
+    {
+      id: 'vue3-web',
+      label: 'Vue 3 (Web)',
+      icon: 'component',
+      files: [
+        {
+          id: 'vue3-app',
+          name: 'App.vue',
+          path: 'callkit-v5-vue3 / App.vue',
+          language: 'vue',
+          lines: [
+            [token('<template>', 'tag')],
+            [token('  <EasemobChatCallKitProvider :chat-client="chatClient">', 'tag')],
+            [token('    <MainWorkspace />', 'tag')],
+            [token('    <!-- 通话 UI 按状态自动显隐，无需手写 v-if -->', 'comment')],
+            [token('    <EasemobChatSingleCall />', 'tag')],
+            [token('    <EasemobChatGroupCall :members="groupMembers" />', 'tag')],
+            [token('    <InvitationNotification />', 'tag')],
+            [token('  </EasemobChatCallKitProvider>', 'tag')],
+            [token('</template>', 'tag')],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'uniapp-x',
+      label: 'uni-app x',
+      icon: 'sparkles',
+      files: [
+        {
+          id: 'uniappx-host',
+          name: 'callkit.ts',
+          path: 'em-callkit-app-x / common/callkit.ts',
+          language: 'ts',
+          lines: [
+            [token('import', 'keyword'), token(' { CALL_TYPE } '), token('from', 'keyword'), token(' '), token("'@easemob-community/callkit-core-v5'", 'string')],
+            [token('import', 'keyword'), token(' { createCallKitHost } '), token('from', 'keyword'), token(' '), token("'@/uni_modules/em-callkit-app-x'", 'string')],
+            [],
+            [token('const', 'keyword'), token(' host = '), token('await', 'keyword'), token(' '), token('createCallKitHost', 'value'), token('({')],
+            [token('  '), token('appKey', 'property'), token(': '), token("'your_org#your_app'", 'string'), token(',')],
+            [token('  '), token('userId', 'property'), token(': '), token("'user001'", 'string'), token(', '), token('token', 'property'), token(': '), token("'YOUR_EASEMOB_USER_TOKEN'", 'string'), token(',')],
+            [token('  '), token('callPageUrl', 'property'), token(': '), token("'/pages/call/call'", 'string')],
+            [token('})')],
+            [token('await', 'keyword'), token(' host.'), token('inviteCall', 'value'), token('({ calleeUserId: '), token("'user002'", 'string'), token(', callType: CALL_TYPE.VIDEO_1V1 })')],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'uniapp-nvue',
+      label: 'uni-app',
+      icon: 'mobile',
+      files: [
+        {
+          id: 'uniapp-host',
+          name: 'callkit.ts',
+          path: 'em-callkit-app / common/callkit.ts',
+          language: 'ts',
+          lines: [
+            [token('import', 'keyword'), token(' { CALL_TYPE } '), token('from', 'keyword'), token(' '), token("'@easemob-community/callkit-core-v5'", 'string')],
+            [token('import', 'keyword'), token(' { createCallKitHost } '), token('from', 'keyword'), token(' '), token("'@/uni_modules/em-callkit-app'", 'string')],
+            [],
+            [token('// 一站式初始化 IM + CallKit + .nvue 跨上下文事件桥', 'comment')],
+            [token('const', 'keyword'), token(' host = '), token('await', 'keyword'), token(' '), token('createCallKitHost', 'value'), token('({')],
+            [token('  '), token('appKey', 'property'), token(': '), token("'your_org#your_app'", 'string'), token(',')],
+            [token('  '), token('userId', 'property'), token(': '), token("'user001'", 'string'), token(', '), token('token', 'property'), token(': '), token("'YOUR_EASEMOB_USER_TOKEN'", 'string')],
+            [token('})')],
+            [token('await', 'keyword'), token(' host.'), token('inviteCall', 'value'), token('({ calleeUserId: '), token("'user002'", 'string'), token(', callType: CALL_TYPE.VIDEO_1V1 })')],
+          ],
+        },
+      ],
+    },
+  ],
+}

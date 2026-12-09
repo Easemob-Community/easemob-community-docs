@@ -85,7 +85,7 @@ async function renderProductHome(product, features = featureCopy) {
   const app = Vue.createSSRApp({
     setup: () => ({
       product,
-      productLabel: product === 'uniapp' ? 'uniApp UIKit' : 'Easemob UIKit',
+      productLabel: product === 'uniapp' ? 'uniApp UIKit' : product === 'callkit' ? 'Easemob CallKit' : 'Easemob UIKit',
       content,
       hero: heroCopy,
       actions: heroCopy.actions,
@@ -94,7 +94,7 @@ async function renderProductHome(product, features = featureCopy) {
         icon: content.featureIcons[index],
       })),
       version: 'v3.13.0',
-      showcase: { folder: product === 'uniapp' ? 'uniapp-uikit' : 'vue3-uikit' },
+      showcase: { folder: product === 'uniapp' ? 'uniapp-uikit' : product === 'callkit' ? 'easemob-callkit' : 'vue3-uikit' },
       shouldReduceMotion: false,
       copyStatus: '',
       copyInstallCommand() {},
@@ -152,28 +152,47 @@ test('uniapp product home swaps signals, install command and four capabilities',
   assert.match(html, /在 uni-app x 工程里跑起来/)
 })
 
+test('callkit product home renders cross-platform signals, install command and six capabilities', async () => {
+  const { productHomeCopy } = await loadCopy()
+  const html = await renderProductHome('callkit')
+
+  assert.match(html, /product-home-page--callkit/)
+  assert.match(html, /data-code-showcase="easemob-callkit"/)
+  assert.match(html, /data-section-heading="从信令状态机到跨端通话容器"/)
+  assert.equal(html.match(/class="product-capability home-reveal"/g)?.length, 6)
+  for (const signal of productHomeCopy.callkit.signals)
+    assert.match(html, new RegExp(signal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  assert.match(html, /pnpm add @easemob-community\/callkit-vue3-v5/)
+})
+
 test('product home reads hero, features and the per-route showcase from data', () => {
   assert.match(productHomeSource, /useData\(\)/)
   assert.match(productHomeSource, /frontmatter\.value\.hero/)
   assert.match(productHomeSource, /frontmatter\.value\.features/)
-  assert.match(productHomeSource, /props\.product === 'uniapp' \? uniappHomeShowcase : vueHomeShowcase/)
+  assert.match(productHomeSource, /if \(props\.product === 'uniapp'\) return uniappHomeShowcase/)
+  assert.match(productHomeSource, /if \(props\.product === 'callkit'\) return callkitHomeShowcase/)
   assert.match(productHomeSource, /import\.meta\.env\.EASEMOB_UIKIT_UNIAPP_VERSION/)
+  assert.match(productHomeSource, /import\.meta\.env\.EASEMOB_UIKIT_CALLKIT_VERSION/)
   assert.match(productHomeSource, /<Content \/>/)
   assert.match(productHomeSource, /<MotionConfig reduced-motion="user">/)
 })
 
-test('product home content keeps the two products, install commands and CTA targets', async () => {
+test('product home content keeps the three products, install commands and CTA targets', async () => {
   const { productHomeCopy } = await loadCopy()
 
-  assert.deepEqual(Object.keys(productHomeCopy).sort(), ['uniapp', 'vue'])
+  assert.deepEqual(Object.keys(productHomeCopy).sort(), ['callkit', 'uniapp', 'vue'])
   assert.equal(productHomeCopy.vue.featureIcons.length, 6)
   assert.equal(productHomeCopy.uniapp.featureIcons.length, 4)
+  assert.equal(productHomeCopy.callkit.featureIcons.length, 6)
   assert.equal(productHomeCopy.vue.cta.primary.link, '/guide/quickstart')
   assert.equal(productHomeCopy.uniapp.cta.primary.link, '/uniapp/guide/quickstart')
+  assert.equal(productHomeCopy.callkit.cta.primary.link, '/callkit/guide/quickstart')
   assert.match(productHomeCopy.vue.installCommand, /^pnpm add @easemob-community\/uikit-im/)
   assert.match(productHomeCopy.uniapp.installCommand, /^npm install easemob-websdk@/)
+  assert.match(productHomeCopy.callkit.installCommand, /^pnpm add @easemob-community\/callkit-vue3-v5/)
   assert.ok(productHomeCopy.vue.cta.secondary.link.startsWith('https://github.com/Easemob-Community/'))
   assert.ok(productHomeCopy.uniapp.cta.secondary.link.startsWith('https://github.com/Easemob-Community/'))
+  assert.ok(productHomeCopy.callkit.cta.secondary.link.startsWith('https://github.com/Easemob-Community/'))
 })
 
 test('layout routes product home pages to ProductHome instead of VPHero', async () => {
@@ -195,8 +214,8 @@ test('layout routes product home pages to ProductHome instead of VPHero', async 
         isDocsLayout: false,
         hasDocsCategories: false,
         isCommunityHome: relativePath === 'index.md',
-        isProductHome: relativePath === 'vue/index.md' || relativePath === 'uniapp/index.md',
-        productHomeKey: relativePath === 'uniapp/index.md' ? 'uniapp' : 'vue',
+        isProductHome: relativePath === 'vue/index.md' || relativePath === 'uniapp/index.md' || relativePath === 'callkit/index.md',
+        productHomeKey: relativePath === 'uniapp/index.md' ? 'uniapp' : relativePath === 'callkit/index.md' ? 'callkit' : 'vue',
         heroVersionText: '',
       }),
       render: new Function('Vue', code)(Vue),
@@ -216,6 +235,7 @@ test('layout routes product home pages to ProductHome instead of VPHero', async 
 
   assert.match(await renderLayout('vue/index.md'), /data-product-home="vue"/)
   assert.match(await renderLayout('uniapp/index.md'), /data-product-home="uniapp"/)
+  assert.match(await renderLayout('callkit/index.md'), /data-product-home="callkit"/)
   assert.doesNotMatch(await renderLayout('index.md'), /data-product-home/)
 })
 

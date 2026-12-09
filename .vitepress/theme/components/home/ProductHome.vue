@@ -6,7 +6,7 @@ import AppIcon from '../AppIcon.vue'
 import HomeCodeShowcase from './HomeCodeShowcase.vue'
 import HomeSectionHeading from './HomeSectionHeading.vue'
 import { copyText } from './copy-text'
-import { uniappHomeShowcase, vueHomeShowcase } from './product-code-examples'
+import { callkitHomeShowcase, uniappHomeShowcase, vueHomeShowcase } from './product-code-examples'
 import { productHomeCopy, type ProductHomeKey } from './product-home-content'
 
 const props = defineProps<{
@@ -18,8 +18,16 @@ const shouldReduceMotion = useReducedMotion()
 const copyStatus = ref('')
 
 const content = computed(() => productHomeCopy[props.product])
-const productLabel = computed(() => props.product === 'uniapp' ? 'uniApp UIKit' : 'Easemob UIKit')
-const showcase = computed(() => props.product === 'uniapp' ? uniappHomeShowcase : vueHomeShowcase)
+const productLabel = computed(() => {
+  if (props.product === 'uniapp') return 'uniApp UIKit'
+  if (props.product === 'callkit') return 'Easemob CallKit'
+  return 'Easemob UIKit'
+})
+const showcase = computed(() => {
+  if (props.product === 'uniapp') return uniappHomeShowcase
+  if (props.product === 'callkit') return callkitHomeShowcase
+  return vueHomeShowcase
+})
 const hero = computed(() => frontmatter.value.hero ?? {})
 const actions = computed(() => (
   Array.isArray(hero.value.actions) ? hero.value.actions : []
@@ -35,7 +43,9 @@ const features = computed(() => {
 const version = computed(() => {
   const raw = props.product === 'uniapp'
     ? import.meta.env.EASEMOB_UIKIT_UNIAPP_VERSION
-    : import.meta.env.EASEMOB_UIKIT_VERSION
+    : props.product === 'callkit'
+      ? import.meta.env.EASEMOB_UIKIT_CALLKIT_VERSION
+      : import.meta.env.EASEMOB_UIKIT_VERSION
   return raw ? `v${raw}` : ''
 })
 

@@ -69,7 +69,7 @@ const productSource = readFileSync(new URL('../.vitepress/theme/components/home/
 const { outputText: productOutput } = ts.transpileModule(productSource, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 })
-const { uniappHomeShowcase, vueHomeShowcase } = await import(`data:text/javascript;base64,${Buffer.from(productOutput).toString('base64')}`)
+const { callkitHomeShowcase, uniappHomeShowcase, vueHomeShowcase } = await import(`data:text/javascript;base64,${Buffer.from(productOutput).toString('base64')}`)
 
 test('uniapp showcase renders its own scenario tabs, folder and verified source', async () => {
   const html = await renderShowcase(uniappHomeShowcase)
@@ -114,16 +114,28 @@ test('vue home showcase reuses the verified community examples', async () => {
   assert.match(html, /pnpm add @easemob-community\/uikit-im @easemob-community\/uikit-sdk-websdk5 pinia vue/)
 })
 
+test('callkit showcase renders tabs for Vue 3 Web, uni-app x and uni-app', async () => {
+  const html = await renderShowcase(callkitHomeShowcase)
+
+  assert.match(html, new RegExp(`aria-label="${callkitHomeShowcase.ariaLabel}"`))
+  assert.deepEqual(callkitHomeShowcase.examples.map(example => example.label), ['Vue 3 (Web)', 'uni-app x', 'uni-app'])
+  assert.equal(html.match(/role="tab"/g)?.length, 3)
+  assert.match(html, /<span>easemob-callkit<\/span>/)
+  assert.match(html, /EasemobChatCallKitProvider/)
+})
+
 test('ProductHome mounts the route-specific code showcase in its own hero', () => {
   const layout = readFileSync(new URL('../.vitepress/theme/Layout.vue', import.meta.url), 'utf8')
   const productHome = readFileSync(new URL('../.vitepress/theme/components/home/ProductHome.vue', import.meta.url), 'utf8')
 
   assert.match(layout, /page\.value\.relativePath === 'vue\/index\.md'/)
   assert.match(layout, /page\.value\.relativePath === 'uniapp\/index\.md'/)
+  assert.match(layout, /page\.value\.relativePath === 'callkit\/index\.md'/)
   assert.match(layout, /<ProductHome v-else-if="isProductHome" :product="productHomeKey" \/>/)
   assert.doesNotMatch(layout, /home-hero-image/)
   assert.match(productHome, /<HomeCodeShowcase v-bind="showcase" \/>/)
-  assert.match(productHome, /product === 'uniapp' \? uniappHomeShowcase : vueHomeShowcase/)
+  assert.match(productHome, /if \(props\.product === 'uniapp'\) return uniappHomeShowcase/)
+  assert.match(productHome, /if \(props\.product === 'callkit'\) return callkitHomeShowcase/)
 })
 
 test('product home no longer depends on the VitePress VPHero image container', () => {

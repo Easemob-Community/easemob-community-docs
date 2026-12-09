@@ -10,6 +10,7 @@ import {
 } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { applyChangelogDocLinks } from './changelog-doc-links.mjs'
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url))
 const productManifests = {
@@ -231,6 +232,8 @@ export async function syncAll({ generate = false, cwd = projectRoot } = {}) {
 
   for (const { sourceRoot, manifest } of products)
     syncProduct({ sourceRoot, manifest, outDir, localRoot: projectRoot })
+  // 更新日志的「高亮 → 文档锚点」只在站点侧写入，根 CHANGELOG.md 保持纯文本
+  applyChangelogDocLinks(outDir)
   assertPublicContent(outDir)
   return outDir
 }

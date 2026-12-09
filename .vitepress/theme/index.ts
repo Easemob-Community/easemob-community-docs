@@ -16,7 +16,26 @@ import SourceDownload from './components/SourceDownload.vue'
 import Layout from './Layout.vue'
 import { locationPageKey, servedPageKey, htmlFallbackPath } from '../support/page-key.mjs'
 import { removeStaleMermaidNodes } from '../support/mermaid-cleanup.mjs'
+import { HASH_FLASH_CLASS, HASH_FLASH_DURATION, hashTargetId, shouldFlashHash } from '../support/hash-highlight.mjs'
 import './style.css'
+
+// 跨页锚点落点提示：Vue 在微任务里完成 DOM 更新，下一帧再给标题加闪烁 class，
+// 与 VitePress 自身的滚动 rAF 同帧完成，不给导航增加等待。
+// 重复触发时先摘掉 class 并强制重排，让动画可以重放。
+function flashHashTarget(href: string) {
+  const id = hashTargetId(href)
+  if (!id)
+    return
+  requestAnimationFrame(() => {
+    const target = document.getElementById(id)
+    if (!target)
+      return
+    target.classList.remove(HASH_FLASH_CLASS)
+    void (target as HTMLElement).offsetWidth
+    target.classList.add(HASH_FLASH_CLASS)
+    window.setTimeout(() => target.classList.remove(HASH_FLASH_CLASS), HASH_FLASH_DURATION)
+  })
+}
 
 export default {
   extends: DefaultTheme,
@@ -53,6 +72,7 @@ export default {
     // 百度统计 SPA 路由切换手动上报 pageview：hm.js 只自动统计首次加载，
     // 文档站客户端路由切换不产生新 pageview，需显式 _hmt.push；
     // dev 下未注入 hm.js，_hmt 为 undefined，可选链天然静默跳过
+    let previousPath = router.route.path
     router.onAfterRouteChanged = (to) => {
       // SSR 构建期 render 也会触发路由跳转，Node 环境无 window，直接跳过
       if (typeof window === 'undefined')
@@ -60,6 +80,12 @@ export default {
       // Mermaid 解析失败会留下 body 末尾的 #dmermaid-* 错误图，SPA 切页不会清理。
       removeStaleMermaidNodes(document)
       window._hmt?.push(['_trackPageview', to])
+
+      // 更新日志等跨页链接带 #锚点 时，目标标题闪烁一次，明确“跳到这里”
+      const nextPath = router.route.path
+      if (shouldFlashHash(previousPath, nextPath, to))
+        flashHashTarget(to)
+      previousPath = nextPath
     }
 
     // 文档 demo 容器（对应 markdown 中的 <demo src="..." />），

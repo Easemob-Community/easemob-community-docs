@@ -37,6 +37,34 @@
   margin-top: var(--doc-space-5);
 }
 
+/* 跨页锚点跳转（如从更新日志点进某个小节）后，目标标题短暂高亮一次，
+   给落点一个明确提示；同页目录点击不会触发，避免正常阅读被打断。 */
+.vp-doc :is(h1, h2, h3, h4, h5, h6).doc-hash-flash {
+  animation: doc-hash-flash 1.4s var(--doc-motion-ease-standard) 1;
+}
+
+@keyframes doc-hash-flash {
+  0%,
+  100% {
+    background-color: transparent;
+    box-shadow: inset 3px 0 0 transparent;
+  }
+
+  16%,
+  64% {
+    background-color: var(--vp-c-brand-soft);
+    box-shadow: inset 3px 0 0 var(--vp-c-brand-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-doc :is(h1, h2, h3, h4, h5, h6).doc-hash-flash {
+    animation: none;
+    background-color: var(--vp-c-brand-soft);
+    box-shadow: inset 3px 0 0 var(--vp-c-brand-1);
+  }
+}
+
 .vp-doc ul,
 .vp-doc ol {
   padding-left: 1.25rem;

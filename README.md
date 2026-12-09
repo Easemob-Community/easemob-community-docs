@@ -70,6 +70,16 @@ pnpm preview    # 预览 .content/.vitepress/dist
 
 VitePress 会序列化 `editLink.pattern` 函数，因此函数必须自包含，不能引用 manifest 外部变量。
 
+## 更新日志的文档跳转
+
+更新日志正文仍由 `easemob-uikit-vue` 的 `apps/docs/scripts/split-changelog.mjs` 从根 `CHANGELOG.md` 生成；「关键新增功能」到文档位置的映射由本仓库 `scripts/changelog-doc-links.mjs` 持有，同步 `.content/` 时把命中的加粗小标题改写成 `**[标题](/路径#锚点)**`，让更新日志页上的高亮本身可点击：
+
+- 新增跳转：在 `CHANGELOG_DOC_LINKS` 对应包下加 `{ title, to }`。`title` 与 `CHANGELOG.md` 中 `- **标题**：` 的标题逐字一致；`to` 使用站内路径（不带 `.html`）并以 `#锚点` 结尾。
+- 锚点按 VitePress 的标题 slug 规则生成（中文保留，空格与 ASCII 标点折叠为 `-`）；`<!-- @include: ... -->` 引入片段里的标题同样计入。
+- `pnpm content:check` 与 `pnpm build` 会校验标题、目标页面和锚点，映射或文档标题改动导致失效时直接失败，避免线上死链。
+- 只改站点同步产物，根 `CHANGELOG.md` 与 npm 包保持纯文本。
+- 跨页带 `#锚点` 跳转后，目标标题会短暂闪烁一次提示落点（`.vitepress/support/hash-highlight.mjs`）；同页目录点击不触发，`prefers-reduced-motion` 下改为静态高亮。
+
 ## 平台与代码组书写约定
 
 平台切换由站壳组件 `<UniAppPlatformTabs>` 提供，平台 key 以 `.vitepress/support/platforms.mjs` 为准（当前为 `android`、`harmony`）。每个平台一个具名插槽，至少两个；平台块必须位于页面顶层，不能嵌套在列表、引用或另一个平台块里：

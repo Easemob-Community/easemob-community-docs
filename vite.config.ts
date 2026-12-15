@@ -63,6 +63,7 @@ export default defineConfig({
       '@easemob-community/uikit-core': resolve(vueRoot, 'packages/uikit-core/src'),
       '@easemob-community/uikit-im': resolve(vueRoot, 'packages/uikit-im/src'),
       '@easemob-community/uikit-chatroom': resolve(vueRoot, 'packages/uikit-chatroom/src'),
+      '@easemob-community/uikit-sdk-contract': resolve(vueRoot, 'packages/uikit-sdk-contract/src'),
     },
   },
   define: {

@@ -47,6 +47,7 @@ pnpm dev
 ```bash
 pnpm test       # 内容同步、路径安全与公开边界测试
 pnpm build      # 同步、公开边界检查、完整站点构建、产物边界复查
+pnpm test:demos # 用 Chromium 检查已经生成的本地站点产物
 pnpm preview    # 预览 .content/.vitepress/dist
 ```
 
@@ -125,4 +126,13 @@ pnpm add
 
 ## 发布
 
-目前采用手动构建、手动上传产物的方式。先在预览环境验证首页、Vue 与 uniApp 快速开始、组件 demo、搜索、编辑链接、版本徽章和移动端导航，再切换正式入口，并保留上一版产物用于回滚。源仓库文档变更后，在门户仓库重新执行 `pnpm build` 即可；后续再按需要增加跨仓库自动触发。
+目前采用手动构建、手动上传产物的方式。发布使用 `pnpm build:release`，其中浏览器检查未通过时命令会以非零状态退出。首次使用时先安装 Chromium。
+
+```bash
+pnpm exec playwright install chromium --only-shell
+pnpm build:release
+```
+
+浏览器检查从同步后的公开 Markdown 识别 `<demo>`，在本地访问生产产物，核对预览是否有内容，并实际操作消息发送状态和群已读。检查失败会输出页面和可用的错误信息。已有构建产物时，可以单独运行 `pnpm test:demos`。
+
+上传前在预览环境核对首页、Vue 与 uniApp 快速开始、搜索、编辑链接、版本徽章和移动端导航。保留上一版产物用于回滚。

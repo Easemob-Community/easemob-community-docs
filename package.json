@@ -10,10 +10,12 @@
   "scripts": {
     "dev": "pnpm content:sync && vitepress dev .content",
     "build": "pnpm content:sync && pnpm content:check && vitepress build .content && node scripts/check-content.mjs .content/.vitepress/dist",
+    "build:release": "pnpm build && pnpm test:demos",
     "preview": "vitepress preview .content",
     "content:sync": "node scripts/sync-content.mjs --generate && node scripts/sync-community-content.mjs",
     "content:check": "node scripts/check-content.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:demos": "node scripts/check-rendered-demos.mjs"
   },
   "dependencies": {
     "@vueuse/core": "^12.4.0",
@@ -27,6 +29,7 @@
     "@vitejs/plugin-vue": "^4.6.2",
     "@vue/compiler-sfc": "^3.5.41",
     "mermaid": "^11.17.2",
+    "playwright": "1.61.1",
     "typescript": "^5.9.3",
     "vite": "^5.4.21",
     "vite-plugin-vitepress-demo": "^2.2.1",

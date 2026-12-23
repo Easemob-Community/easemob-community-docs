@@ -70,19 +70,19 @@ export const productHomeCopy: Record<ProductHomeKey, ProductHomeCopy> = {
   callkit: {
     badge: 'IM SDK 5 · 声网 RTC · Web 与 App 跨端互通',
     signals: ['Vue 3 Web', 'uni-app x (Vapor)', 'uni-app (.nvue)', '1v1 / 群通话'],
-    installCommand: 'pnpm add @easemob-community/callkit-vue3-v5 easemob-websdk agora-rtc-sdk-ng',
+    installCommand: 'pnpm add @easemob-community/callkit-vue3-v5 easemob-websdk@5 agora-rtc-sdk-ng@4',
     featureIcons: ['video', 'component', 'mobile', 'code', 'layers', 'sparkles'],
     capabilities: {
       eyebrow: 'Component & plugin capabilities',
       title: '从信令状态机到跨端通话容器',
-      description: '10+ 通话组件与舞台视图覆盖单聊、群聊、振铃通知与设备控制；Web 悬浮窗与 App 原生舞台开箱即用，支持按业务边界接管连接与资料源。',
+      description: 'Web 端在聊天页挂载通话窗口，App 端使用独立的原生通话页。两端都可以复用已有的环信 IM 登录连接。',
     },
     docsEyebrow: 'Documentation',
     cta: {
       eyebrow: 'Ready to build',
       title: '现在就把 CallKit 接进你的应用',
-      description: '从安装依赖或插件市场导入到跑通第一通音视频只需几分钟。单聊、群聊与 AI 接入技能都已经准备好。',
-      primary: { text: '开始接入', link: '/callkit/guide/quickstart' },
+      description: '选择项目类型，确认由谁管理 IM 登录，再用两个测试账号验证来电、接听和挂断。',
+      primary: { text: 'Web 快速开始', link: '/callkit/guide/quickstart' },
       secondary: { text: 'GitHub 仓库', link: 'https://github.com/Easemob-Community/easemob-uikit-callkit' },
     },
   },
